@@ -23,7 +23,7 @@ alter table public.registros enable row level security;
 create or replace function public.area_da_tabela(t text)
 returns text language sql immutable as $$
   select case t
-    when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial'
+    when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial' when 'propostas' then 'Comercial'
     when 'cs' then 'CS' when 'ind_cs' then 'CS' when 'milestones' then 'CS' when 'milestone_avisos' then 'CS'
     when 'cs_rotina' then 'CS' when 'cs_semana' then 'CS'
     when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS'
@@ -655,7 +655,7 @@ select cron.schedule('importar_faturamento', '0 12 3,16 * *', $$select privado.p
 create or replace function public.area_da_tabela(t text)
 returns text language sql immutable as $$
   select case t
-    when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial'
+    when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial' when 'propostas' then 'Comercial'
     when 'cs' then 'CS' when 'ind_cs' then 'CS' when 'milestones' then 'CS' when 'milestone_avisos' then 'CS'
     when 'cs_rotina' then 'CS' when 'cs_semana' then 'CS'
     when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS'

@@ -152,6 +152,7 @@ const NAV = [
     { page: 'dash-comercial', href: 'dashboard-comercial.html', label: 'Dashboard Comercial' },
     { page: 'crm', href: 'crm.html', label: 'CRM' },
     { page: 'comercial', href: 'comercial.html', label: 'Clientes' },
+    { page: 'propostas', href: 'propostas.html', label: 'Propostas' },
     { page: 'comissao', href: 'comissao.html', label: 'Quanto vou ganhar' },
     { page: 'ind-comercial', href: 'indicadores.html?area=comercial', label: 'Indicadores' },
   ] },
