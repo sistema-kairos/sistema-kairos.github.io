@@ -35,7 +35,7 @@ const PropSlides = (() => {
   const NOVO = {
     capa: () => ({ cliente: '', linha2: `Proposta comercial · ${mesAno()}` }),
     investimento: () => ({ fundo: 'escuro', titulo: 'INVESTIMENTO', cards: [{ topo: '1m²', sub: '', preco: 'R$ 0,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '' }], obs: '' }),
-    condicao: () => ({ titulo: 'CONDIÇÃO ESPECIAL', cards: [{ topo: '1/4', de: 'R$ 1.190,00', por: 'R$ 890,00', taxa_label: taxa, taxa: '8% + R$ 1,10', obs: '' }], obs: '' }),
+    condicao: () => ({ titulo: 'CONDIÇÃO ESPECIAL', cards: [{ topo: '1/4', de: 'R$ 890,00', por: 'R$ 0,00', taxa_label: taxa, taxa: '8% + R$ 1,10', obs: '' }], obs: '' }),
     adicionais: () => ({ titulo: 'O QUE PODE SER ADICIONADO NO SEU PACOTE:', itens: [{ icone: 'seguro', nome: 'Seguro contra perdas por descongelamento', valor: 'R$39,90', unidade: 'na mensalidade fixa', obs: '(por HUB)' }] }),
     contato: () => ({ nome: '', cargo: 'Comercial Órion', telefone: '', foto: '', frase: 'A empresa que vai te dar o suporte necessário no universo do Delivery.' }),
     texto: () => ({ fundo: 'escuro', titulo: 'TÍTULO DO SLIDE', texto: 'Escreva aqui. Use **negrito** e ==destaque==.' }),
@@ -51,26 +51,25 @@ const PropSlides = (() => {
     const contato = ed('contato', vendedor);
     const inicio = [ed('capa', {}), ...['cd-02', 'cd-03', 'cd-04', 'cd-05', 'cd-06', 'cd-07', 'cd-08', 'cd-09', 'cd-10'].map(f)];
     if (qual === 'cozinha') return [...inicio, f('cz-11'), f('cz-12'), f('cz-13'), f('cz-14'), f('cd-15'), f('cz-16'),
-      ed('investimento', { fundo: 'claro', cards: [{ topo: '15.9m²', sub: '', preco: 'R$ 3.290,00', taxa_label: taxa, taxa: 'R$ 2,10', rodape: '' }] }),
+      ed('investimento', { fundo: 'claro', cards: [{ topo: '18,1m²', sub: '', preco: 'R$ 3.290,00', taxa_label: taxa, taxa: 'R$ 2,10', rodape: '' }] }),
       ed('adicionais', { itens: [
         { icone: 'seguro', nome: 'Seguro contra perdas por descongelamento', valor: 'R$39,90', unidade: 'na mensalidade fixa', obs: '' },
-        { icone: 'fiscal', nome: 'Módulo Fiscal', valor: 'R$100,00', unidade: 'na mensalidade fixa', obs: '' },
-        { icone: 'cd', nome: 'Centro de Distribuição de Delivery', valor: 'R$790,00', unidade: 'na mensalidade fixa', obs: '¼ do freezer' },
+        { icone: 'fiscal', nome: 'Módulo Fiscal', valor: 'R$199,00', unidade: 'na mensalidade fixa', obs: '' },
+        { icone: 'cd', nome: 'Centro de Distribuição de Delivery', valor: 'R$890,00', unidade: 'na mensalidade fixa', obs: '¼ do freezer' },
       ] }),
       f('cd-22'), contato];
     return [...inicio, f('cd-11'), f('cd-12'), f('cd-13'), f('cd-14'), f('cd-15'), f('cd-16'), f('cd-17'),
       ed('investimento', { cards: [
-        { topo: '1m²', sub: '', preco: 'R$ 2.190,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '' },
+        { topo: '1m²', sub: '', preco: 'R$ 1.390,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '25 SKUs' },
         { topo: '¼', sub: 'do freezer', preco: 'R$ 890,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '15 SKUs' },
         { topo: '½', sub: 'do freezer', preco: 'R$ 1.290,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '20 SKUs' },
-        { topo: '1', sub: 'freezer', preco: 'R$ 2.190,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '25 SKUs' },
+        { topo: '1', sub: 'freezer', preco: 'R$ 1.890,00', taxa_label: taxa, taxa: '8% + R$ 1,10', rodape: '25 SKUs' },
       ] }),
-      f('cd-19'), ed('condicao', {}),
       ed('adicionais', { itens: [
         { icone: 'seguro', nome: 'Seguro contra perdas por descongelamento', valor: 'R$39,90', unidade: 'na mensalidade fixa', obs: '(por HUB)' },
-        { icone: 'fiscal', nome: 'Módulo Fiscal', valor: 'R$100,00', unidade: 'na mensalidade fixa', obs: '(por HUB)' },
-        { icone: 'abastecimento', nome: 'Abastecimento Parceiro', valor: 'R$300,00', unidade: 'na mensalidade fixa', obs: '(por HUB)' },
-        { icone: 'microondas', nome: 'Microondas fornecido pela Órion', valor: 'R$400,00', unidade: 'na mensalidade fixa', obs: '(por microondas)' },
+        { icone: 'fiscal', nome: 'Módulo Fiscal', valor: 'R$199,00', unidade: 'na mensalidade fixa', obs: '(por HUB)' },
+        { icone: 'abastecimento', nome: 'Abastecimento Parceiro', valor: 'R$299,00', unidade: 'na mensalidade fixa', obs: '(por HUB)' },
+        { icone: 'microondas', nome: 'Microondas fornecido pela Órion', valor: 'R$390,00', unidade: 'na mensalidade fixa', obs: '+ 2% sobre as vendas (por microondas)' },
       ] }),
       f('cd-22'), contato];
   }

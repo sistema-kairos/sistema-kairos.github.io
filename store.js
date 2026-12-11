@@ -11,7 +11,8 @@ const Store = (() => {
   }
 
   function settings() {
-    const o = readJSON(OVERRIDE, {});
+    // no Railway vale sempre o próprio servidor (uma configuração antiga salva no navegador apontaria para o Supabase)
+    const o = window.APP_CONFIG.railway ? {} : readJSON(OVERRIDE, {});
     // valores salvos neste navegador só valem se preenchidos; senão vale o config.js
     const pick = k => (o.supabaseUrl && o.supabaseAnonKey ? o[k] : window.APP_CONFIG[k]) || '';
     return {
@@ -34,8 +35,8 @@ const Store = (() => {
 
   async function authRequest(grant, body) {
     const s = settings();
-    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(s.supabaseUrl)) {
-      throw new Error(`A URL do Supabase no config.js parece errada: "${s.supabaseUrl}". Ela deve ser no formato https://xxxx.supabase.co (Project Settings → Data API).`);
+    if (!/^https?:\/\/[^/\s]+$/i.test(s.supabaseUrl)) {
+      throw new Error(`O endereço do banco no config.js parece errado: "${s.supabaseUrl}".`);
     }
     let r;
     try {
@@ -45,7 +46,7 @@ const Store = (() => {
         body: JSON.stringify(body),
       });
     } catch {
-      throw new Error('Não foi possível conectar ao Supabase. Confira a URL no config.js e se o projeto não está pausado.');
+      throw new Error('Não foi possível conectar ao banco de dados. Confira sua internet e tente de novo.');
     }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -154,7 +155,7 @@ const Store = (() => {
   // ---------- permissões (espelham as regras do supabase-schema.sql) ----------
   // papel: Administrador | Utilizador | Espectador; area: Comercial | CS | MKT | Todas as áreas
   const AREA_DA_TABELA = { comercial: 'Comercial', crm: 'Comercial', cs: 'CS', leads: 'MKT', perfis: 'admin',
-    ind_comercial: 'Comercial', ind_cs: 'CS', milestones: 'CS', milestone_avisos: 'CS', cs_rotina: 'CS', cs_semana: 'CS', cs_faturamento: 'CS', cs_clientes: 'CS', cs_faturamento_status: 'CS', ind_mkt: 'MKT', visitas: 'MKT', form_sessoes: 'MKT', blog: 'MKT', propostas: 'Comercial', margem: 'admin' };
+    ind_comercial: 'Comercial', ind_cs: 'CS', milestones: 'CS', milestone_avisos: 'CS', cs_rotina: 'CS', cs_semana: 'CS', cs_faturamento: 'CS', cs_clientes: 'CS', cs_faturamento_status: 'CS', cs_onboarding: 'CS', mkt_investimento: 'MKT', mkt_conteudo: 'MKT', cs_rapidas: 'CS', cs_contatos: 'CS', sdr_rapidas: 'Comercial', ind_mkt: 'MKT', visitas: 'MKT', form_sessoes: 'MKT', blog: 'MKT', propostas: 'Comercial', margem: 'admin' };
   const areaDe = t => AREA_DA_TABELA[t] || 'geral';
 
   // sem Supabase (modo local) ou antes de ativar as permissões, todos são administradores

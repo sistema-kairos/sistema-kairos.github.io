@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3c52">
+  <title>Atendimento · Órion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css?v=202611111700">
+  <style>
+    .at-st{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.at-st .card{padding:10px 14px;min-width:130px;margin:0}.at-st b{display:block;font-size:22px}
+    .at-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.at-grid{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:12px;align-items:start}@media(max-width:860px){.at-grid{grid-template-columns:1fr}}
+    .at-list{display:grid;gap:6px;max-height:70vh;overflow:auto}.at-ci{text-align:left;border:1px solid rgba(0,0,0,.1);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:3px;font:inherit;color:inherit}.at-ci.on{border-color:#22b8d4;box-shadow:inset 3px 0 0 #22b8d4}.at-ci small{color:#667;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-ci .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .at-chat{display:grid;gap:8px;max-height:56vh;overflow:auto;padding:4px;margin:10px 0}.at-m{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;background:#f2f5f7;border:1px solid rgba(0,0,0,.06)}.at-m.cl{justify-self:start}.at-m.ro,.at-m.cs{justify-self:end;background:#e6f6fa}.at-m.rasc{border:1.5px dashed #c98a00;background:#fff8e6}.at-m.desc{opacity:.45;text-decoration:line-through}.at-m small{display:block;margin-top:5px;font-size:11.5px;color:#667}.at-ev{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.at-ev span{font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.07)}
+    .at-bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.at-q{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px 12px;background:#fff;margin-bottom:6px}.at-q summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;font-weight:600}.at-q textarea,.at-resp{width:100%;min-height:84px;margin-top:8px}
+  .at-kpi{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:2px;transition:transform .2s,box-shadow .2s}.at-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(11,60,82,.14)}.at-kpi:focus-visible{outline:2px solid #1597b0}
+  </style>
+</head>
+<body data-page="atendimento">
+  <main class="content">
+    <header class="page-head">
+      <div><h1>Atendimento</h1><p>As conversas dos clientes com o Rôni. Aprove, edite ou descarte os rascunhos, assuma quando precisar e escreva as respostas do formulário. As regras e a configuração ficam no Órion 2027.</p></div>
+    </header>
+    <div class="at-st" id="st"></div>
+    <div class="at-tabs"><button class="btn small primary" data-tab="conversas">Conversas</button><button class="btn small ghost" data-tab="ensaio">Ensaio</button><button class="btn small ghost" data-tab="perguntas">Perguntas e respostas</button><button class="btn small ghost" data-tab="caminhos">Caminhos</button><button class="btn small ghost" data-tab="dados">Dados</button><button class="btn small ghost" id="atualizar">Atualizar</button></div>
+    <div id="corpo"><div class="card"><p class="muted">Carregando…</p></div></div>
+  </main>
+  <script src="config.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="fluxo.js?v=202612091200"></script>
+  <script src="atendimento.js?v=202612090800"></script>
+</body>
+</html>

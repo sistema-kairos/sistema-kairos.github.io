@@ -26,7 +26,7 @@ returns text language sql immutable as $$
     when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial' when 'propostas' then 'Comercial'
     when 'cs' then 'CS' when 'ind_cs' then 'CS' when 'milestones' then 'CS' when 'milestone_avisos' then 'CS'
     when 'cs_rotina' then 'CS' when 'cs_semana' then 'CS'
-    when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS'
+    when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS' when 'cs_onboarding' then 'CS' when 'mkt_investimento' then 'MKT' when 'mkt_conteudo' then 'MKT' when 'cs_rapidas' then 'CS' when 'cs_contatos' then 'CS' when 'sdr_rapidas' then 'Comercial'
     when 'leads' then 'MKT' when 'ind_mkt' then 'MKT' when 'visitas' then 'MKT' when 'form_sessoes' then 'MKT'
     when 'perfis' then 'admin' when 'margem' then 'admin'
     else 'geral' end
@@ -658,7 +658,7 @@ returns text language sql immutable as $$
     when 'comercial' then 'Comercial' when 'crm' then 'Comercial' when 'ind_comercial' then 'Comercial' when 'propostas' then 'Comercial'
     when 'cs' then 'CS' when 'ind_cs' then 'CS' when 'milestones' then 'CS' when 'milestone_avisos' then 'CS'
     when 'cs_rotina' then 'CS' when 'cs_semana' then 'CS'
-    when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS'
+    when 'cs_faturamento' then 'CS' when 'cs_clientes' then 'CS' when 'cs_faturamento_status' then 'CS' when 'cs_onboarding' then 'CS' when 'mkt_investimento' then 'MKT' when 'mkt_conteudo' then 'MKT' when 'cs_rapidas' then 'CS' when 'cs_contatos' then 'CS' when 'sdr_rapidas' then 'Comercial'
     when 'leads' then 'MKT' when 'ind_mkt' then 'MKT' when 'visitas' then 'MKT' when 'form_sessoes' then 'MKT'
     when 'blog' then 'MKT'
     when 'perfis' then 'admin' when 'margem' then 'admin'

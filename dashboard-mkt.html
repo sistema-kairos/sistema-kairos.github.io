@@ -7,71 +7,153 @@
   <title>Dashboard MKT · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
+  <style>
+    .mt-topo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.mt-ativos{display:flex;gap:6px;flex-wrap:wrap;flex:1}.mt-topo .input{width:auto}
+    .aq-heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:3px;align-items:center;margin-top:8px}
+    .aq-heat small{font-size:10px;color:var(--muted);text-align:center}.aq-heat i{display:block;aspect-ratio:1;border-radius:4px;transition:transform .15s}.aq-heat i:hover{transform:scale(1.25)}
+    .ig-wrap{display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;align-items:start}@media(max-width:1000px){.ig-wrap{grid-template-columns:1fr}}
+    .ig-fone{width:390px;max-width:100%;margin:0 auto;padding:11px;border-radius:52px;background:#111;box-shadow:0 30px 60px rgba(11,60,82,.25),inset 0 0 0 2px #333}
+    .ig-tela{height:800px;border-radius:42px;background:#fff;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#000;font-size:14px}
+    .ig-status{display:flex;justify-content:space-between;padding:12px 26px 2px;font-size:13px}.ig-status span{font-size:10px;letter-spacing:1px}
+    .ig-barra{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:20px;font-weight:700}.ig-barra span{font-size:20px;font-weight:400;letter-spacing:10px}
+    .ig-rolagem{flex:1;overflow-y:auto;scrollbar-width:none;position:relative}.ig-rolagem::-webkit-scrollbar{display:none}
+    .ig-nav{display:flex;justify-content:space-around;align-items:center;height:52px;border-top:1px solid #efefef;font-size:24px}.ig-nav svg{width:24px;height:24px}.ig-nav .ig-mini{width:26px;height:26px;padding:0;background:none}.ig-nav .ig-mini.on img{border:2px solid #000}
+    .ig-perfil{display:flex;align-items:center;gap:20px;padding:8px 16px}.ig-foto{width:86px;height:86px;border-radius:50%;padding:3px;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);flex:none}
+    .ig-foto img,.ig-mini img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-sizing:border-box;background:#eee;display:block}
+    .ig-dir{flex:1;min-width:0}.ig-nome{display:block;font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ig-nums{display:flex;gap:18px}.ig-nums div{display:flex;flex-direction:column}.ig-nums b{font-size:16px}.ig-nums span{font-size:13px}
+    .ig-bio{padding:2px 16px 6px;font-size:14px;line-height:1.35}.ig-bio p{margin:0}.ig-bio a{color:#00376b;font-weight:600;text-decoration:none;font-size:13.5px}.ig-tag{color:#00376b}
+    .ig-botoes{display:grid;grid-template-columns:1fr 1fr 36px;gap:6px;padding:8px 16px 12px}.ig-botoes span{text-align:center;padding:7px 0;border-radius:8px;font-size:14px;font-weight:600;background:#efefef}.ig-botoes span:first-child{background:#0095f6;color:#fff}.ig-botoes .ig-mini-b{font-size:12px}
+    .ig-abas{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #dbdbdb;position:sticky;top:0;background:#fff;z-index:2}.ig-abas button{all:unset;cursor:pointer;display:grid;place-items:center;padding:10px;color:#8e8e8e;border-top:1px solid transparent;margin-top:-1px}.ig-abas button.on{color:#000;border-top-color:#000}.ig-abas svg{width:24px;height:24px}
+    .ig-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+    .ig-cel{all:unset;cursor:pointer;position:relative;aspect-ratio:3/4;background:#efefef;overflow:hidden}.ig-reels .ig-cel{aspect-ratio:9/16}
+    .ig-cel img{width:100%;height:100%;object-fit:cover;display:block}.ig-cel:active{opacity:.7}
+    .ig-ico{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}.ig-ico svg{width:17px;height:17px}
+    .ig-cel em{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:3px;color:#fff;font-style:normal;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}.ig-cel em svg{width:14px;height:14px}
+    .ig-sem{display:grid;place-items:center;width:100%;height:100%;font-size:10px;color:#8e8e8e}
+    .ig-vazio{display:grid;justify-items:center;gap:6px;padding:40px 24px;text-align:center;color:#737373;font-size:13px}.ig-vazio svg{width:56px;height:56px;color:#000}.ig-vazio b{color:#000;font-size:20px}
+    .ig-volta{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#fff;border-bottom:1px solid #efefef}.ig-volta button{all:unset;cursor:pointer;font-size:30px;line-height:1;padding:0 6px}
+    .ig-post{padding-bottom:10px}.ig-post header{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13.5px}.ig-post header small{color:#737373}.ig-mais{margin-left:auto;letter-spacing:1px}
+    .ig-mini{display:inline-block;width:32px;height:32px;border-radius:50%;padding:2px;background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);flex:none}.ig-mini img{border-width:2px}
+    .ig-midia2{position:relative;width:100%;aspect-ratio:4/5;background:#000;overflow:hidden}
+    .ig-car2{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.ig-car2::-webkit-scrollbar{display:none}.ig-car2 img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+    .ig-cont{position:absolute;top:12px;right:12px;padding:3px 9px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+    .ig-dots{position:absolute;bottom:-18px;left:0;right:0;display:flex;justify-content:center;gap:4px}.ig-dots i{width:6px;height:6px;border-radius:50%;background:#c7c7c7}.ig-dots i.on{background:#0095f6}
+    .ig-post .ig-midia2:has(.ig-dots){overflow:visible;margin-bottom:0}
+    .ig-vid{position:relative;width:100%;height:100%;cursor:pointer}.ig-vid video{width:100%;height:100%;object-fit:cover;display:block}
+    .ig-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;display:grid;place-items:center;color:#fff;opacity:.9;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}.ig-play svg{width:56px;height:56px}.ig-vid.tocando .ig-play{display:none}
+    .ig-som{position:absolute;right:12px;bottom:12px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:13px}
+    .ig-acoes{display:flex;gap:16px;padding:10px 12px 6px}.ig-acoes svg{width:24px;height:24px}.ig-acoes .d{margin-left:auto}
+    .ig-post p{margin:2px 12px;font-size:14px;line-height:1.35}.ig-com,.ig-data{color:#737373}.ig-data{font-size:12px!important}
+    .ig-mais-t{all:unset;cursor:pointer;color:#737373}
+    .ig-dono{all:unset;cursor:pointer;display:block;margin:6px 12px 0;padding:7px 10px;border-radius:8px;background:#efefef;font-size:12.5px;font-weight:600;text-align:center}
+    .ig-lista{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}.ig-cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .ig-destaque{all:unset;cursor:pointer;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin-top:8px;font-size:13px}.ig-destaque img,.ig-destaque .ig-sem{width:96px;height:128px;object-fit:cover;border-radius:10px;background:#efefef}
+    .ig-abre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}@media(max-width:800px){.ig-abre{grid-template-columns:1fr}}
+    .ig-car{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}.ig-car img{width:100%;flex:none;max-height:70vh;object-fit:contain;border-radius:12px;background:#000;scroll-snap-align:center}
+    .ig-num{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ig-num div{padding:10px;border-radius:12px;background:var(--surface-2,#eef3f5)}.ig-num span{display:block;font-size:11.5px;color:var(--muted)}.ig-num b{font-size:18px}
+    /* 08/12/2026: vidro líquido nas abas de análise (referência de design de analytics) */
+    body[data-page="dash-mkt"] .content{position:relative;isolation:isolate}
+    body[data-page="dash-mkt"] .content:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(600px 380px at 85% 8%,rgba(26,166,183,.16),transparent 70%),radial-gradient(520px 360px at 10% 55%,rgba(47,125,209,.10),transparent 70%),radial-gradient(480px 320px at 70% 95%,rgba(138,92,209,.08),transparent 70%)}
+    .mk-pane .dn-g,.mk-pane .card,.mk-pane .dn-kpis .dk{background:linear-gradient(160deg,rgba(255,255,255,.74),rgba(236,246,249,.46))!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.85)!important;box-shadow:0 14px 34px rgba(11,60,82,.09),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(11,60,82,.04)!important;border-radius:22px!important}
+    .mk-pane .dn-kpis .dk{transition:transform .18s,box-shadow .18s}.mk-pane .dn-kpis .dk:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(11,60,82,.14),inset 0 1px 0 #fff!important}
+    .mk-tabs{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.85)}
+    .mt-erros{margin:0 0 10px;font-size:12.5px;color:var(--text-2)}
+    .mt-posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+    .mt-post{display:grid;gap:6px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface,#fff);text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+    .mt-post:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,60,82,.12);border-color:var(--accent)}
+    .mt-post p{margin:0;font-size:12.5px;color:var(--text-2);min-height:34px}.mt-post dl{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+    .mt-post dt{font-size:10.5px;color:var(--muted)}.mt-post dd{margin:0;font-weight:700}.mt-post small{color:var(--muted)}
+    /* 09/12: aba Indicadores do mês no visual novo (funil desenhado, comparação com o mês anterior, aviso no lugar de gráfico vazio) */
+    .fv-card{padding:18px 18px 10px}.fv{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:center}@media(max-width:900px){.fv{grid-template-columns:1fr}}
+    .fv svg{width:100%;height:auto;overflow:visible}.fv .fv-b{cursor:pointer;transition:opacity .15s}.fv .fv-b:hover{opacity:.85}
+    .fv-lado{display:grid;gap:8px}.fv-lado .fv-x{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface-2,#f4f8fa);font-size:12.5px}.fv-lado .fv-x b{font-size:20px;color:var(--brand)}.fv-lado .fv-x:hover{box-shadow:0 0 0 2px var(--accent)}
+    .dn-vazio{display:grid;place-items:center;height:100%;min-height:160px;margin:0;text-align:center;padding:0 20px}.dn-vazio[hidden]{display:none}
+    .dk-d{font-weight:700}.dk-d.up{color:#2a9d5c}.dk-d.down{color:#b42318}
+    .mk-pane .dn-filtros{margin-bottom:14px}
+  </style>
 </head>
 <body data-page="dash-mkt">
   <main class="content">
     <header class="page-head">
-      <div><h1>Dashboard MKT</h1><p>Funil, mídia paga, e-mail e leads por canal</p></div>
+      <div><h1>Dashboard MKT</h1><p>Funil, mídia paga, e-mail e leads por canal. Clique nos números e nas barras: leads e vendas abrem as negociações; os demais abrem o indicador.</p></div>
     </header>
-    <div class="filters">
-      <label class="mkt-periodo"><span class="muted small">Período</span><select class="input" id="periodo"></select></label>
-      <span class="spacer"></span>
-      <a class="btn ghost small" href="indicadores.html?area=mkt">Lançar valores em Indicadores</a>
+    <nav class="mk-tabs" role="tablist" aria-label="Partes do Dashboard MKT">
+      <button role="tab" data-aba="jornada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Jornada do lead</button>
+      <button role="tab" data-aba="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>Veja sua rede social</button>
+      <button role="tab" data-aba="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Instagram</button>
+      <button role="tab" data-aba="anuncios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Anúncios (Meta)</button>
+      <button role="tab" data-aba="indicadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Indicadores do mês</button>
+    </nav>
+    <div class="mk-pane" data-pane="jornada">
+      <div class="dn-sec-h" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><span class="badge ok">CRM</span><h2 style="margin:0">Jornada do lead: origem, velocidade e CAC</h2></div><div id="sec-aquisicao"></div>
     </div>
-
+    <div class="mk-pane" data-pane="perfil" hidden><div id="sec-vitrine"></div></div>
+    <div class="mk-pane" data-pane="instagram" hidden><div id="sec-meta-ig"></div></div>
+    <div class="mk-pane" data-pane="anuncios" hidden><div id="sec-meta-ads"></div></div>
+    <div class="mk-pane" data-pane="indicadores" hidden>
+    <div class="dn-filtros">
+      <select class="input" id="periodo" aria-label="Período"></select>
+      <span class="dn-info" id="f-info"></span>
+      <a class="btn ghost small" style="margin-left:auto" href="indicadores.html?area=mkt">Lançar valores em Indicadores</a>
+    </div>
     <div class="card aviso alerta-cpl" id="alerta-cpl" role="alert" hidden></div>
 
-    <section class="dash-section">
-      <div class="section-head"><span class="badge lime">Funil</span><h2>Visitantes, leads e vendas</h2></div>
-      <div class="kpis main" id="k-funil"></div>
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lime">Funil</span><h2>Do visitante à venda</h2><span class="muted" id="fu-sub">Clique numa etapa para ver quem está nela</span></div>
+      <div class="card fv-card"><div id="mk-funil"></div></div>
     </section>
 
-    <section class="dash-section" id="sec-form">
-      <div class="section-head"><span class="badge lilac">Formulário</span><h2>Onde as pessoas desistem</h2>
-        <span class="muted small">Quem abriu o formulário e até que pergunta chegou (sem dados pessoais de quem não enviou)</span></div>
-      <div class="kpis main" id="k-form"></div>
-      <div class="charts" style="margin-top:16px">
-        <div class="card"><h3>Pessoas que chegaram em cada pergunta</h3><div class="chart-box"><canvas id="c-form-funil"></canvas></div></div>
-        <div class="card"><h3>Envio por situação do delivery</h3><div class="chart-box"><canvas id="c-form-qualif"></canvas></div></div>
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lilac">Mídia</span><h2>Custos e retorno da mídia paga</h2><span class="muted">Comparado ao mês anterior</span></div>
+      <div class="dn-kpis" id="k-midia"></div>
+    </section>
+
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lilac">Canais</span><h2>De onde vêm os leads</h2><span class="muted">Clique no canal para ver as negociações</span></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>Leads por canal</h3><p>No período escolhido</p><div class="chart-box"><canvas id="c-canais"></canvas></div></div>
+        <div class="dn-g"><h3>Leads por mês e canal</h3><p>Evolução desde o início</p><div class="chart-box"><canvas id="c-evolucao"></canvas></div></div>
       </div>
-      <div class="card table-card">
-        <div class="card-titulo"><h3>Quem abriu e não enviou</h3></div>
-        <div class="table-wrap"><table class="data static"><thead><tr>
-          <th>Quando</th><th>Parou em</th><th>Origem</th><th>Aparelho</th><th>Qualificação respondida</th><th class="num">Tempo no formulário</th>
-        </tr></thead><tbody id="t-form"></tbody></table></div>
-      </div>
-    </section>
-
-    <section class="dash-section">
-      <div class="section-head"><span class="badge lilac">Mídia</span><h2>Custos e retorno da mídia paga</h2></div>
-      <div class="kpis main" id="k-midia"></div>
-    </section>
-
-    <section class="dash-section">
-      <div class="section-head"><span class="badge lime">E-mail</span><h2>E-mail marketing</h2></div>
-      <div class="kpis main" id="k-email"></div>
-    </section>
-
-    <section class="dash-section">
-      <div class="section-head"><span class="badge lilac">Canais</span><h2>Leads por canal</h2></div>
-      <div class="charts">
-        <div class="card"><h3>Leads por canal no período</h3><div class="chart-box"><canvas id="c-canais"></canvas></div></div>
-        <div class="card"><h3>Leads por mês e canal</h3><div class="chart-box"><canvas id="c-evolucao"></canvas></div></div>
-      </div>
-      <div class="card table-card">
-        <div class="table-wrap"><table class="data static"><thead><tr>
+      <div class="dn-g" style="margin-top:14px"><h3>Leads, vendas e receita por canal</h3><p>Prospecção ativa aparece para comparar, mas não conta nos leads de MKT</p>
+        <div class="table-wrap"><table class="data static dn-tab"><thead><tr>
           <th>Canal (fonte no CRM)</th><th class="num">Leads</th><th class="num">Vendas</th><th class="num">Conversão</th><th class="num">Receita</th>
-        </tr></thead><tbody id="t-canais"></tbody></table></div>
-      </div>
-      <p class="muted small" id="f-info"></p>
+        </tr></thead><tbody id="t-canais"></tbody></table></div></div>
     </section>
+
+    <section class="dn-sec" id="sec-form">
+      <div class="dn-sec-h"><span class="badge lilac">Formulário</span><h2>Onde as pessoas desistem</h2><span class="muted">Quem abriu o formulário e até que pergunta chegou (sem dados pessoais de quem não enviou)</span></div>
+      <div class="dn-kpis" id="k-form"></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>Pessoas que chegaram em cada pergunta</h3><p>Clique na pergunta para ver quem parou nela</p><div class="chart-box"><canvas id="c-form-funil"></canvas></div></div>
+        <div class="dn-g"><h3>Envio por situação do delivery</h3><p>Quem já vende, parou ou nunca vendeu</p><div class="chart-box"><canvas id="c-form-qualif"></canvas></div></div>
+      </div>
+      <div class="dn-g" style="margin-top:14px"><h3>Quem abriu e não enviou</h3><p>As 100 mais recentes</p>
+        <div class="table-wrap"><table class="data static dn-tab"><thead><tr>
+          <th>Quando</th><th>Parou em</th><th>Origem</th><th>Aparelho</th><th>Qualificação respondida</th><th class="num">Tempo no formulário</th>
+        </tr></thead><tbody id="t-form"></tbody></table></div></div>
+    </section>
+
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lime">E-mail</span><h2>E-mail marketing</h2><span class="muted">Comparado ao mês anterior</span></div>
+      <div class="dn-kpis" id="k-email"></div>
+    </section>
+    </div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
   <script>window.IND_AREA = 'MKT'; window.IND_MODO = 'dashboard';</script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="dash.js?v=202611111700"></script>
-  <script src="indicadores.js?v=202611111700"></script>
+  <script src="dash.js?v=202612092100"></script>
+  <script src="indicadores.js?v=202612092240"></script>
+  <script src="aquisicao.js?v=202612090300"></script>
+  <script src="meta-analytics.js?v=202612090300"></script>
+  <script src="instagram-vitrine.js?v=202612090600"></script>
+  <script>
+  (() => { const abas = [...document.querySelectorAll('.mk-tabs [data-aba]')]; const ir = a => { if (!document.querySelector(`[data-pane="${a}"]`)) a = 'jornada'; abas.forEach(b => b.setAttribute('aria-selected', b.dataset.aba === a)); document.querySelectorAll('.mk-pane').forEach(p => p.hidden = p.dataset.pane !== a); history.replaceState(null, '', '#' + a); window.dispatchEvent(new Event('resize')); };
+    abas.forEach(b => b.onclick = () => ir(b.dataset.aba)); ir((location.hash || '#jornada').slice(1)); })();
+  </script>
 </body>
 </html>

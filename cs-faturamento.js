@@ -44,24 +44,27 @@
     const conta = a => ativos.filter(c => c.alertas.includes(a)).length;
     $('#titulo-mes').textContent = `${mesTxt(mes)}${hub ? ' · ' + hub : ''}`;
     $('#info-mes').textContent = `aba "${d.porMes[mes].aba || ''}"${visao.anterior ? ` · comparado com ${fmt.month(visao.anterior)}` : ''}`;
-    Dash.kpis('#k-resumo', [
-      { label: 'Clientes ativos', value: String(ativos.length), sub: `${ativos.filter(c => c.novo).length} novos no mês` },
-      { label: 'Saíram', value: String(saiu.length), cls: saiu.length ? 'alerta' : '', sub: visao.anterior ? `em relação a ${fmt.month(visao.anterior)}` : 'sem mês anterior' },
-      { label: 'Faturamento dos clientes', value: fmt.moneyShort(total), sub: totalAnt ? `${varTxt((total / totalAnt - 1) * 100)} vs mês anterior` : '' },
+    // 08/12: os números filtram a tabela de clientes (ou mostram quem saiu)
+    const vai = f => () => { $('#filtro').value = f; renderTabela(); $('#t-clientes').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    Dash.kpis2('#k-resumo', [
+      { label: 'Clientes ativos', value: String(ativos.length), sub: `${ativos.filter(c => c.novo).length} novos no mês`, abre: vai('') },
+      { label: 'Saíram', value: String(saiu.length), cls: saiu.length ? 'alerta' : '', sub: visao.anterior ? `em relação a ${fmt.month(visao.anterior)}` : 'sem mês anterior', abre: saiu.length ? () => $('#s-saiu').scrollIntoView({ behavior: 'smooth', block: 'center' }) : () => { location.href = 'cs.html'; } },
+      { label: 'Faturamento dos clientes', value: fmt.moneyShort(total), sub: totalAnt ? `${varTxt((total / totalAnt - 1) * 100)} vs mês anterior` : '', abre: vai('') },
       { label: 'Abaixo da meta', value: comMeta.length ? `${conta('abaixo')} de ${comMeta.length}` : '—', cls: conta('abaixo') ? 'alerta' : '',
-        sub: comMeta.length < ativos.length ? `${ativos.length - comMeta.length} sem espaço com meta` : 'clientes com espaço definido' },
+        sub: comMeta.length < ativos.length ? `${ativos.length - comMeta.length} sem espaço com meta` : 'clientes com espaço definido', abre: vai('abaixo') },
     ]);
-    Dash.kpis('#k-alertas', [
-      { label: 'Marcar reunião', value: String(ativos.filter(c => c.reuniao).length), sub: `queda de ${Math.abs(Fat.REGRAS.reuniaoQueda)}% ou mais, abaixo de ${Fat.REGRAS.reuniaoMeta}% da meta ou sem vendas` },
-      { label: 'Queda forte', value: String(conta('queda')), sub: `${Fat.REGRAS.quedaForte}% ou mais vs mês anterior` },
-      { label: 'Erro acima de 1%', value: String(conta('erro')), sub: 'refazer o treinamento' },
-      { label: 'Sem vendas', value: String(conta('sem_vendas')), sub: 'faturamento zerado no mês' },
+    Dash.kpis2('#k-alertas', [
+      { label: 'Marcar reunião', value: String(ativos.filter(c => c.reuniao).length), sub: `queda de ${Math.abs(Fat.REGRAS.reuniaoQueda)}% ou mais, abaixo de ${Fat.REGRAS.reuniaoMeta}% da meta ou sem vendas`, abre: vai('reuniao') },
+      { label: 'Queda forte', value: String(conta('queda')), sub: `${Fat.REGRAS.quedaForte}% ou mais vs mês anterior`, abre: vai('queda') },
+      { label: 'Erro acima de 1%', value: String(conta('erro')), sub: 'refazer o treinamento', abre: vai('erro') },
+      { label: 'Sem vendas', value: String(conta('sem_vendas')), sub: 'faturamento zerado no mês', abre: vai('reuniao') },
     ]);
 
     // gráfico: total por mês (filtrado pelo hub)
     const meses = d.meses.slice(-12);
     Dash.bar('c-total', { labels: meses.map(fmt.month), money: true, datasets: [{ label: 'Faturamento', data: meses.map(m =>
-      [...d.porMes[m].clientes.values()].filter(c => !hub || c.hub === hub).reduce((s, c) => s + (Number(c.faturamento) || 0), 0)) }] });
+      [...d.porMes[m].clientes.values()].filter(c => !hub || c.hub === hub).reduce((s, c) => s + (Number(c.faturamento) || 0), 0)) }],
+      onClick: i => { const m = meses[i]; if ([...$('#mes').options].some(o => o.value === m)) { $('#mes').value = m; mes = m; render(); } } });
 
     renderTabela();
     $('#s-saiu').hidden = !saiu.length;
@@ -133,6 +136,8 @@
 
   const filtroUrl = new URLSearchParams(location.search).get('filtro');
   if (filtroUrl && [...$('#filtro').options].some(o => o.value === filtroUrl)) $('#filtro').value = filtroUrl;
+  // 08/12: ?busca=<loja> chega do card do cliente nos dashboards
+  const buscaUrl = new URLSearchParams(location.search).get('busca'); if (buscaUrl) $('#busca').value = buscaUrl;
   $('#mes').addEventListener('change', () => { mes = $('#mes').value; render(); });
   $('#hub').addEventListener('change', render);
   $('#filtro').addEventListener('change', renderTabela);

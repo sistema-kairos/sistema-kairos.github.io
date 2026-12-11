@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3c52">
+  <title>Clientes · Órion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
+  <style>
+    .cl{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;padding:18px;border-radius:26px;background:rgba(255,255,255,.9);border:1px solid rgba(11,60,82,.08);box-shadow:0 24px 64px rgba(11,60,82,.08)}
+    @media(max-width:1100px){.cl{grid-template-columns:1fr}}
+    .cl-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.cl-head h2{margin:0;font-size:18px}
+    .cl-ctrl{display:flex;gap:8px;flex-wrap:wrap}.cl-ctrl .input{width:auto;min-width:200px}
+    .cl-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .ct-chip{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:12.5px;font-weight:600;color:var(--text-2)}
+    .ct-chip[aria-pressed="true"]{background:var(--accent-50);border-color:var(--accent);color:var(--accent-700)}
+    .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
+    .cl-card{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 14px 12px;border-radius:20px;background:#fff;border:1px solid rgba(11,60,82,.1);box-shadow:0 4px 14px rgba(11,60,82,.06);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;animation:dnIn .4s both}
+    .cl-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(11,60,82,.14);border-color:var(--accent)}
+    .cl-card:focus-visible{outline:2px solid var(--focus)}
+    .cl-st{position:absolute;top:10px;right:10px;font-size:9.5px}
+    .cl-anel{position:relative;display:grid;place-items:center}.cl-anel svg{position:absolute;inset:0}
+    .cl-ini{width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(140deg,#0b3c52,#1597b0)}
+    .cl-card h3{margin:6px 0 0;font-size:14.5px}.cl-card p{margin:0;font-size:12px;color:var(--muted)}
+    .cl-meta{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(11,60,82,.08)}
+    .cl-meta span{display:block;font-size:10.5px;color:var(--muted)}.cl-meta b{font-size:12.5px}.cl-meta b.rd{color:var(--critical-text)}
+    .cl-acoes{width:100%;margin-top:8px}.cl-acoes .dk-cta{justify-content:center;gap:5px;margin:0}.cl-acoes .dk-cta-b{padding:5px 9px;font-size:11.5px}
+    .cl-lado{display:grid;gap:14px}
+    .cl-w{background:#fff;border:1px solid rgba(11,60,82,.1);border-radius:18px;padding:14px;box-shadow:0 4px 14px rgba(11,60,82,.05)}
+    .cl-wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.cl-wh h3{margin:0;font-size:14px}
+    .cl-seta{font-size:20px;color:var(--muted);text-decoration:none;padding:0 6px}.cl-seta:hover{color:var(--accent-700)}
+    .cl-barra{all:unset;cursor:pointer;display:flex;width:100%;height:30px;border-radius:12px;overflow:hidden;border:1px solid rgba(11,60,82,.1)}
+    .cl-barra .ok{background:linear-gradient(90deg,#e3f5f9,#8fd6e6)}.cl-barra .ap{background:repeating-linear-gradient(135deg,#fdf1d8 0 6px,#f6dfa6 6px 12px)}
+    .cl-nums{display:flex;justify-content:space-between;margin-top:8px}.cl-nums b{display:block;font-size:20px}.cl-nums span{font-size:11.5px;color:var(--muted)}
+    .cl-seg{display:flex;gap:4px;height:30px}.cl-seg button{all:unset;cursor:pointer;border-radius:10px;min-width:8px;opacity:.85}.cl-seg button:hover{opacity:1}
+    .cl-leg{display:grid;gap:4px;margin-top:10px}.cl-leg button{all:unset;cursor:pointer;font-size:12.5px;display:flex;gap:6px;align-items:center}.cl-leg i{width:9px;height:9px;border-radius:3px}
+    .cl-ins{margin:10px 0 0;padding:10px;border-radius:12px;background:var(--accent-50);font-size:12.5px;color:var(--text-2)}
+    .cl-acao{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:12px;margin-bottom:6px;background:var(--surface-2);text-decoration:none;color:inherit}
+    .cl-acao:hover{background:var(--accent-50)}.cl-acao b{min-width:28px;text-align:center;font-size:17px;color:var(--brand)}.cl-acao span{font-size:12.5px}
+  </style>
+</head>
+<body data-page="clientes">
+  <main class="content dn">
+    <header class="page-head">
+      <div><h1>Clientes</h1><p>A carteira do CS em cards. O anel mostra há quanto tempo ninguém fala com o cliente (verde: até 3 dias; amarelo: 4 a 6; vermelho: 7 ou mais). Use os botões para mandar e-mail, ligar, chamar no WhatsApp ou registrar o contato.</p></div>
+    </header>
+    <div id="corpo"><div class="card"><p class="muted">Carregando…</p></div></div>
+  </main>
+  <script src="config.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="dash.js?v=202612092100"></script>
+  <script src="clientes.js?v=202612090600"></script>
+</body>
+</html>

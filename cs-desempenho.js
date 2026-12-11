@@ -42,10 +42,11 @@
     const comMeta = res ? res.filter(x => x.st) : [];
     const batidas = comMeta.filter(x => x.st === 'ok').length;
     $('#resumo-info').textContent = res ? '' : 'sem registro semanal nesta semana';
-    Dash.kpis('#k-resumo', [
-      { label: 'Metas batidas', value: comMeta.length ? `${batidas} de ${comMeta.length}` : '—', cls: comMeta.length && batidas < comMeta.length ? 'alerta' : '', sub: 'indicadores com meta e dado lançado' },
-      { label: 'Rotina cumprida', value: rot.pct === null ? '—' : fmt.num(rot.pct, 0) + '%', cls: rot.pct !== null && rot.pct < 90 ? 'alerta' : '', sub: `${rot.feitos} de ${rot.total} blocos marcados` },
-      { label: 'Abaixo da meta', value: comMeta.length ? String(comMeta.length - batidas) : '—', sub: comMeta.filter(x => x.st === 'alerta').map(x => x.ind.id).join(', ') || 'nenhum' },
+    // 08/12: cada número leva ao lugar onde o dado é lançado
+    Dash.kpis2('#k-resumo', [
+      { label: 'Metas batidas', value: comMeta.length ? `${batidas} de ${comMeta.length}` : '—', cls: comMeta.length && batidas < comMeta.length ? 'alerta' : '', sub: 'indicadores com meta e dado lançado', abre: () => $('#grupos').scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+      { label: 'Rotina cumprida', value: rot.pct === null ? '—' : fmt.num(rot.pct, 0) + '%', cls: rot.pct !== null && rot.pct < 90 ? 'alerta' : '', sub: `${rot.feitos} de ${rot.total} blocos marcados`, abre: () => { location.href = 'cs-rotina.html'; } },
+      { label: 'Abaixo da meta', value: comMeta.length ? String(comMeta.length - batidas) : '—', sub: comMeta.filter(x => x.st === 'alerta').map(x => x.ind.id).join(', ') || 'nenhum', abre: () => { location.href = 'cs-semana.html'; } },
     ]);
 
     const grupos = [...new Set(Estagio.INDICADORES.map(i => i.grupo))];

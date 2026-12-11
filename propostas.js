@@ -12,12 +12,21 @@
   const badgeStatus = s => `<span class="badge ${s === 'Aceita' ? 'ok' : s === 'Recusada' ? 'down' : s === 'Enviada' ? 'lilac' : 'neutral'}">${esc(s || 'Rascunho')}</span>`;
   const main = $('#conteudo');
   let propostas = [], negocios = [], p = null, sel = 0;
+  let vistas = {};
+  // chamadas próprias do servidor do Kairos (link público e contagem de aberturas)
+  async function chamar(rota) {
+    const base = (Store.settings().supabaseUrl || '').replace(/\/$/, ''), ses = Store.getSession();
+    const r = await fetch(`${base}/rest/v1/${rota}`, { headers: { authorization: 'Bearer ' + (ses?.access_token || ses?.token || '') } });
+    if (!r.ok) throw new Error('sem resposta'); return r.json();
+  }
+  const vistaTxt = id => { const v = vistas[id]; return v && v.n ? `Aberta ${v.n}× · última ${fmt.dateTime(v.ultima)}` : ''; };
 
   // ---------- dados ----------
   async function carregar() {
     try { propostas = await Store.list(T); }
     catch (e) { toast('Erro ao carregar as propostas: ' + e.message, 'error'); propostas = []; }
     try { negocios = Store.podeLer('crm') ? await Store.list('crm') : []; } catch { negocios = []; }
+    vistas = await chamar('proposta/vistas').catch(() => ({}));
   }
   const nomeNegocio = d => d.titulo || d.empresa?.nome || 'Negociação sem nome';
   const opcoesNegocio = atual => `<option value="">— nenhuma —</option>${negocios
@@ -65,7 +74,8 @@
     const id = new URLSearchParams(location.search).get('id');
     fecharApresentacao();
     const achada = id && propostas.find(x => x.id === id);
-    if (achada) { p = JSON.parse(JSON.stringify(achada)); sel = 0; editor(); }
+    if (achada) { p = JSON.parse(JSON.stringify(achada)); sel = 0; editor();
+      if (new URLSearchParams(location.search).get('enviar') === '1' && canEdit) { history.replaceState({}, '', 'propostas.html?id=' + encodeURIComponent(id)); setTimeout(enviarAoLead, 200); } }
     else { p = null; if (id) toast('Proposta não encontrada.', 'error'); lista(); }
     window.scrollTo(0, 0);
   }
@@ -86,7 +96,7 @@
         <div class="spacer"></div><span class="muted small" id="resumo"></span>
       </div>
       <div class="card table-card"><div class="table-wrap" id="tabela"></div></div>`;
-    $('#nova')?.addEventListener('click', nova);
+    $('#nova')?.addEventListener('click', () => nova());
     ['#busca', '#f-status', '#f-modelo'].forEach(s => $(s).addEventListener('input', tabela));
     tabela();
   }
@@ -98,7 +108,7 @@
     $('#resumo').textContent = `${propostas.length} proposta${propostas.length === 1 ? '' : 's'}`;
     $('#tabela').innerHTML = l.length ? `<table class="data"><thead><tr><th>Cliente</th><th>Modelo</th><th>Status</th><th>Negociação no CRM</th><th>Criada por</th><th>Atualizada</th><th></th></tr></thead><tbody>
       ${l.map(x => `<tr data-id="${esc(x.id)}" style="cursor:pointer">
-        <td><b>${esc(x.cliente || 'Sem nome')}</b></td><td>${esc(S.MODELOS[x.modelo] || '—')}</td><td>${badgeStatus(x.status)}</td>
+        <td><b>${esc(x.cliente || 'Sem nome')}</b></td><td>${esc(S.MODELOS[x.modelo] || '—')}</td><td>${x.padrao && x.padrao.ativo ? '<span class="badge lilac" title="O Rôni SDR usa esta proposta quando o lead pergunta preço">Padrão do Rôni</span> ' : ''}${badgeStatus(x.status)}${x.link && !x.link.revogado ? `<div class="muted small">${esc(vistaTxt(x.id) || 'Link enviado, ainda não aberta')}</div>` : ''}</td>
         <td>${esc(x.negocio_nome || '—')}</td><td>${esc(x.criado_por || '—')}</td><td>${esc(fmt.dateTime(x.updated_at))}</td>
         <td style="white-space:nowrap">${canEdit ? `<button class="link-btn" data-dup="${esc(x.id)}">Duplicar</button> · <button class="link-btn" data-del="${esc(x.id)}">Excluir</button>` : ''}</td>
       </tr>`).join('')}</tbody></table>`
@@ -108,12 +118,12 @@
     $$('#tabela [data-del]').forEach(b => b.addEventListener('click', () => excluir(b.dataset.del)));
   }
 
-  function nova() {
+  function nova(negId = '') {
     openModal({
       title: 'Nova proposta', wide: true,
       body: `<form class="form-grid" novalidate>
         <label class="field"><span>Cliente (nome que aparece na capa) *</span><input class="input" name="cliente" required placeholder="Ex.: Raro Doce"></label>
-        <label class="field"><span>Negociação no CRM (opcional)</span><select class="input" name="negocio">${opcoesNegocio('')}</select></label>
+        <label class="field"><span>Negociação no CRM (opcional)</span><select class="input" name="negocio">${opcoesNegocio(typeof negId === 'string' ? negId : '')}</select></label>
         <div class="field wide"><span>Modelo</span><div class="pp-modelos">
           ${[['cd', 'cd-11'], ['cozinha', 'cz-11']].map(([k, ref], i) => `<label class="pp-modelo"><input type="radio" name="modelo" value="${k}" ${i ? '' : 'checked'}>
             ${S.moldura({ tipo: 'fixo', ref })}<b>${esc(S.MODELOS[k])}</b></label>`).join('')}</div>
@@ -137,6 +147,7 @@
       const neg = negocios.find(d => d.id === e.target.value), c = $('dialog[open] input[name=cliente]');
       if (neg && !c.value.trim()) c.value = neg.empresa?.nome || nomeNegocio(neg);
     });
+    if (typeof negId === 'string' && negId) $('dialog[open] select[name=negocio]').dispatchEvent(new Event('change'));
     S.ajustar($('dialog[open]'));
   }
 
@@ -173,19 +184,25 @@
           <p>${esc(S.MODELOS[p.modelo] || '')} · criada por ${esc(p.criado_por || '—')} em ${esc(fmt.date(p.criado_em))}</p></div>
         <div class="spacer"></div>
         <span class="pp-salvo" id="salvo">${canEdit ? 'Salvo ✓' : 'Somente visualização'}</span>
+        ${canEdit ? '<button class="btn" id="enviar-lead">Enviar ao lead</button>' : ''}
         <button class="btn primary" id="apresentar">Apresentar / Baixar PDF</button>
       </header>
       <div class="card" style="padding:14px 16px;margin-bottom:16px"><div class="form-grid">
         <label class="field"><span>Cliente</span><input class="input" id="p-cliente" value="${esc(p.cliente || '')}" ${ro}></label>
         <label class="field"><span>Status</span><select class="input" id="p-status" ${ro}>${STATUS.map(s => `<option ${s === (p.status || 'Rascunho') ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
         <label class="field"><span>Negociação no CRM</span><select class="input" id="p-negocio" ${ro}>${opcoesNegocio(p.negocio_id)}</select></label>
-      </div></div>
+      </div>
+      ${canEdit ? `<div class="pp-padrao" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--accent-50,#e3f5f9);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label class="check" style="margin:0"><input type="checkbox" id="p-padrao" ${p.padrao && p.padrao.ativo ? 'checked' : ''}> <b>Proposta padrão do Rôni SDR</b></label>
+        <span class="muted small" style="flex:1;min-width:260px">${p.padrao && p.padrao.ativo ? `Quando um lead perguntar preço${p.modelo ? ' (' + esc(S.MODELOS[p.modelo] || '') + ')' : ''}, o Rôni prepara uma mensagem com o link desta proposta. Sai como rascunho: alguém do time aprova antes. Link válido até ${esc(fmt.date(p.link && p.link.validade))}.` : 'Use só com preço de tabela, sem nome de cliente. O Rôni manda como rascunho, para alguém do time aprovar antes.'}</span></div>` : ''}
+    </div>
       <div class="pp-editor">
         <div class="card pp-lista" id="lista"></div>
         <div class="pp-palco"><div id="palco"></div><div class="card pp-form" id="form"></div></div>
       </div>`;
     $('#voltar').addEventListener('click', () => ir(null));
     $('#apresentar').addEventListener('click', apresentar);
+    $('#enviar-lead')?.addEventListener('click', enviarAoLead);
     $('#p-cliente').addEventListener('input', e => {
       const antes = p.cliente; p.cliente = e.target.value;
       p.slides.filter(s => s.tipo === 'capa' && (s.cliente || '') === (antes || '')).forEach(s => { s.cliente = p.cliente; });
@@ -194,6 +211,14 @@
       agendarSalvar();
     });
     $('#p-status').addEventListener('change', e => { p.status = e.target.value; agendarSalvar(); });
+    $('#p-padrao')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (!p.link || p.link.revogado || new Date(p.link.validade) < new Date(Date.now() + 300 * 864e5)) p.link = { token: novoToken(), criado_em: new Date().toISOString(), por: eu, validade: new Date(Date.now() + 365 * 864e5).toISOString() };
+        p.padrao = { ativo: true, url: linkDe(), modelo: p.modelo || '', desde: new Date().toISOString(), por: eu };
+        if (!/padr/i.test(p.cliente || '')) toast('Dica: dê um nome como "Proposta padrão Loja para Delivery" e deixe sem nome de cliente.', 'info');
+      } else if (p.padrao) p.padrao = { ...p.padrao, ativo: false };
+      salvar(); editor();
+    });
     $('#p-negocio').addEventListener('change', e => {
       const neg = negocios.find(d => d.id === e.target.value);
       p.negocio_id = neg?.id || ''; p.negocio_nome = neg ? nomeNegocio(neg) : ''; agendarSalvar();
@@ -412,7 +437,76 @@
     } finally { b.disabled = false; b.textContent = 'Baixar PDF'; }
   }
 
+
+  // ---------- enviar ao lead ----------
+  // Gera um link que o lead abre sem login (vale 30 dias, pode ser cancelado) e abre o WhatsApp ou o e-mail já com a mensagem pronta.
+  const novoToken = () => { const b = new Uint8Array(24); crypto.getRandomValues(b); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const linkDe = () => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}proposta.html?t=${p.link.token}`;
+  function enviarAoLead() {
+    if (!p.cliente) { toast('Escreva o nome do cliente antes de enviar.', 'error'); return; }
+    if (!p.link || p.link.revogado || new Date(p.link.validade) < new Date()) {
+      p.link = { token: novoToken(), criado_em: new Date().toISOString(), por: eu, validade: new Date(Date.now() + 30 * 864e5).toISOString() };
+      salvar();
+    }
+    const neg = negocios.find(d => d.id === p.negocio_id);
+    const ct = (neg?.contatos || []).find(c => c && (c.telefone || c.email)) || {};
+    const dig = String(ct.telefone || '').replace(/\D/g, '');
+    const zap = dig.length >= 10 ? (dig.length <= 11 ? '55' + dig : dig) : '';
+    const primeiro = String(ct.nome || '').trim().split(/\s+/)[0];
+    const msg = `Olá${primeiro ? ', ' + primeiro : ''}! Aqui é ${eu.split(' ')[0]}, da Órion.\nSegue a sua proposta: ${linkDe()}\nEla fica disponível até ${fmt.date(p.link.validade)}. Qualquer dúvida, é só me chamar.`;
+    const v = vistas[p.id];
+    openModal({
+      title: 'Enviar proposta ao lead', wide: true,
+      body: `<div class="form-grid">
+        <label class="field wide"><span>Link da proposta (o lead abre sem login)</span><input class="input" id="el-link" readonly value="${esc(linkDe())}"></label>
+        <label class="field wide"><span>Mensagem (pode editar)</span><textarea class="input" id="el-msg" rows="5">${esc(msg)}</textarea></label>
+        <div class="field wide"><span class="muted small">${neg ? `Contato do card: ${esc(ct.nome || 'sem nome')}${zap ? '' : ' · sem telefone no card'}${ct.email ? '' : ' · sem e-mail no card'}` : 'Ligue a proposta a uma negociação do CRM para puxar o telefone e o e-mail do contato.'}
+          <br>Válido até ${esc(fmt.date(p.link.validade))} · ${v && v.n ? `aberta ${v.n}×, última em ${esc(fmt.dateTime(v.ultima))}` : 'ainda não aberta pelo lead'}</span></div>
+        <div class="field wide" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="el-zap">Abrir no WhatsApp</button>
+          <button type="button" class="btn" id="el-google">Enviar pelo meu e-mail</button>
+          <button type="button" class="btn ghost" id="el-mail">Abrir no programa de e-mail</button>
+          <button type="button" class="btn" id="el-copiar">Copiar mensagem</button>
+          <a class="btn ghost" href="${esc(linkDe())}&previa=1" target="_blank" rel="noopener">Ver como o lead vê</a>
+          <span class="spacer" style="flex:1"></span>
+          <button type="button" class="btn ghost" id="el-cancelar" style="color:#b3261e">Cancelar o link</button>
+        </div></div>`,
+      actions: [{ label: 'Fechar', cls: 'ghost' }],
+    });
+    const dlg = $('dialog[open]'), texto = () => $('#el-msg', dlg).value;
+    const marcar = como => {
+      if ((p.status || 'Rascunho') === 'Rascunho') { p.status = 'Enviada'; const st = $('#p-status'); if (st) st.value = 'Enviada'; }
+      (p.envios = p.envios || []).push({ em: new Date().toISOString(), por: eu, como });
+      salvar();
+      // o envio também fica no card do CRM, como tarefa concluída
+      if (neg && Store.podeEditar('crm')) {
+        const t = { id: Store.uid(), tipo: /whats/i.test(como) ? 'WhatsApp' : /mail/i.test(como) ? 'E-mail' : 'Outro', titulo: 'Proposta enviada (' + como + ')', data: new Date().toISOString().slice(0, 10), hora: new Date().toTimeString().slice(0, 5),
+          responsavel: eu, concluida: true, concluida_em: new Date().toISOString(), concluida_por: eu, criada_em: new Date().toISOString(), criada_por: eu };
+        neg.tarefas = [...(neg.tarefas || []), t]; Store.save('crm', neg).catch(() => {});
+      }
+    };
+    async function apiAg(rota, opts = {}) {
+      const s = Store.settings(), se = Store.getSession();
+      const r = await fetch(`${s.supabaseUrl}/rest/v1/agentes/${rota}`, { ...opts, headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${se?.access_token || ''}`, 'Content-Type': 'application/json' } });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || ('Erro ' + r.status)); return j;
+    }
+    $('#el-zap', dlg).addEventListener('click', () => { marcar('WhatsApp'); window.open(`https://wa.me/${zap}?text=${encodeURIComponent(texto())}`, '_blank', 'noopener'); });
+    $('#el-google', dlg).addEventListener('click', async () => {
+      const para = String(ct.email || '').trim();
+      if (!para) { toast('O card do CRM está sem e-mail do contato. Inclua o e-mail no card e tente de novo.', 'error'); return; }
+      let st = null; try { st = await apiAg('emailstatus'); } catch {}
+      if (!st || !st.conectado) { toast('Conecte o seu Google uma vez no Órion 2027 (Eu › Conexões › Conectar Google) para enviar pelo seu e-mail.', 'error'); if (st && st.orion_url) window.open(st.orion_url + '/#eu/visao', '_blank', 'noopener'); return; }
+      const b = $('#el-google', dlg); b.disabled = true; b.textContent = 'Enviando…';
+      try { await apiAg('emailenviar', { method: 'POST', body: JSON.stringify({ para, assunto: 'Proposta Órion - ' + p.cliente, corpo: texto(), ref: 'proposta:' + p.id }) });
+        marcar('E-mail (Google)'); toast('Proposta enviada para ' + para + '.', 'ok'); b.textContent = 'Enviada ✓'; }
+      catch (e) { toast('Não enviou: ' + e.message, 'error'); b.disabled = false; b.textContent = 'Enviar pelo meu e-mail'; }
+    });
+    $('#el-mail', dlg).addEventListener('click', () => { marcar('E-mail'); location.href = `mailto:${String(ct.email || '').replace(/[^\w.@+-]/g, '')}?subject=${encodeURIComponent('Proposta Órion - ' + p.cliente)}&body=${encodeURIComponent(texto())}`; });
+    $('#el-copiar', dlg).addEventListener('click', async () => { try { await navigator.clipboard.writeText(texto()); marcar('Mensagem copiada'); toast('Mensagem copiada.'); } catch { $('#el-msg', dlg).select(); toast('Selecione e copie a mensagem.', 'error'); } });
+    $('#el-cancelar', dlg).addEventListener('click', () => { p.link.revogado = new Date().toISOString(); salvar(); dlg.close(); toast('Link cancelado. Quem abrir verá que a proposta não está mais disponível.'); });
+  }
+
   // ---------- início ----------
   main.innerHTML = '<p class="muted" style="padding:20px">Carregando propostas…</p>';
-  carregar().then(rota);
+  carregar().then(() => { rota(); const n = new URLSearchParams(location.search).get('novo'); if (n && canEdit) { history.replaceState({}, '', 'propostas.html'); nova(n); } });
 })();

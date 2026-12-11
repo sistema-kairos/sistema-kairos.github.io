@@ -13,7 +13,14 @@
     <header class="page-head"><div><h1>Configurações</h1><p>Banco de dados, monitoramento e backup</p></div></header>
     <div class="settings">
 
-      <section class="card">
+      <section class="card" id="sec-railway" hidden>
+        <h2>Banco de dados</h2>
+        <p>Os dados ficam no banco Postgres do Railway, junto com este sistema, e são compartilhados por toda a equipe, com login.
+          Os logins são criados em <a href="permissoes.html">Sistema → Permissões</a>.</p>
+        <p><span class="badge ok">● Conectado ao banco do Railway</span></p>
+      </section>
+
+      <section class="card" id="sec-supabase">
         <h2>Banco de dados na nuvem (Supabase)</h2>
         <p>Com o Supabase configurado, os dados ficam salvos na nuvem e são compartilhados por toda a equipe, com login.
           Sem ele, os dados ficam só neste navegador. O ideal é preencher em <code>config.js</code>, o que vale para todos.
@@ -108,12 +115,14 @@
     </div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="monitor.js?v=202611111700"></script>
   <script>
-    const TABLES = ['comercial', 'crm', 'cs', 'leads', 'ind_mkt', 'ind_comercial', 'ind_cs', 'milestones', 'milestone_avisos', 'visitas', 'form_sessoes', 'sprints', 'margem', 'perfis', 'config', 'status', 'heartbeat'];
+    const TABLES = ['comercial', 'crm', 'cs', 'leads', 'ind_mkt', 'ind_comercial', 'ind_cs', 'milestones', 'milestone_avisos', 'visitas', 'form_sessoes', 'sprints', 'margem', 'perfis', 'config', 'status', 'heartbeat',
+      'cs_rotina', 'cs_semana', 'cs_faturamento', 'cs_clientes', 'cs_faturamento_status', 'blog', 'propostas'];
     const s = Store.settings();
+    if (window.APP_CONFIG.railway) { $('#sec-supabase').hidden = true; $('#sec-railway').hidden = false; }
     $('#sb-url').value = s.supabaseUrl;
     $('#sb-key').value = s.supabaseAnonKey;
     $('#db-mode').innerHTML = Store.isRemote()

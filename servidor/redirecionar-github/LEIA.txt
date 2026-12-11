@@ -1,0 +1,7 @@
+Páginas que substituem o Kairos antigo (sistema-kairos.github.io) no dia da virada para o Railway.
+Qualquer endereço antigo, inclusive o do formulário com ?utm_source=..., leva para a mesma página no endereço novo.
+
+Como usar (no dia da virada):
+1. No GitHub Desktop ou no terminal, crie um ramo novo chamado "redirecionamento" só com estes arquivos (index.html e 404.html).
+2. No GitHub: repositório → Settings → Pages → Branch: "redirecionamento" / (root) → Save.
+Se o endereço novo do Kairos for outro, troque "https://kairos.oriondelivery.com.br" nos dois arquivos.

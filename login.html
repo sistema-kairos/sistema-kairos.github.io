@@ -20,8 +20,8 @@
     </form>
   </div>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script>
     if (!Store.isRemote()) {
       $('#mode').innerHTML = 'Nenhum banco na nuvem configurado. <a href="index.html">Continuar em modo local</a>.';
@@ -29,7 +29,7 @@
       location.href = 'index.html';
     }
     // configuração salva na página Configurações tem prioridade sobre o config.js
-    if (localStorage.getItem('gh_settings')) {
+    if (localStorage.getItem('gh_settings') && !window.APP_CONFIG.railway) {
       $('#mode').innerHTML = `Este navegador está usando uma configuração salva manualmente
         (<code>${esc(Store.settings().supabaseUrl)}</code>), e não a do config.js.
         <a href="#" id="reset-settings">Usar a do config.js</a>`;

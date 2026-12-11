@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3c52">
+  <title>Onboarding · Órion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
+  <style>.vis-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,60,82,.06);margin-bottom:14px}
+  .vis-tabs button{all:unset;cursor:pointer;padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-2)}
+  .vis-tabs button[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(11,60,82,.25)}
+  .ob-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ob-bar .input{width:auto;min-width:160px}.ob-bar .muted{margin-left:auto;font-size:12.5px}</style>
+</head>
+<body data-page="onboarding">
+  <main class="content">
+    <header class="page-head">
+      <div><h1>Onboarding</h1><p>Do contrato assinado até a operação rodando. Arraste o card para a etapa em que o cliente está; clique para abrir o card do cliente. Em Lista fica o cadastro de entrada dos clientes (antigo Comercial · Clientes).</p></div>
+    </header>
+    <div class="vis-tabs" role="tablist"><button type="button" data-vis="kanban" aria-selected="true">Quadro</button><button type="button" data-vis="lista" aria-selected="false">Lista</button></div>
+    <div id="vkb"><div class="ob-bar"><select class="input" id="ob-hub"><option value="">Todos os hubs</option></select><select class="input" id="ob-mod"><option value="">Todos os tipos de contrato</option></select><select class="input" id="ob-vend"><option value="">Todos os vendedores</option></select><input class="input" type="search" id="ob-busca" placeholder="Buscar cliente ou loja"><span class="muted" id="ob-info"></span></div><div id="kb"></div></div>
+    <div id="crud" hidden></div>
+  </main>
+  <script src="config.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="schemas.js?v=202612090010"></script>
+  <script src="crud.js?v=202612090730"></script>
+  <script src="dash.js?v=202612092100"></script>
+  <script src="kanban.js?v=202612082030"></script>
+  <script>
+    // lista de quem pode receber comissão (definida nas Regras de comissão)
+    Store.get('config', 'comissao').then(c => { if (c?.vendedores?.length) window.VENDEDORES = c.vendedores; }).catch(() => {});
+    (async () => {
+      if (window.SEM_ACESSO) return;
+      const hoje = dates.today();
+      // etapas propostas (08/12): o cliente anda da assinatura até a operação rodando
+      const ETAPAS = [
+        { id: 'Contrato assinado', cor: '#7b8a95', dica: 'fechou com o Comercial', vazio: 'Nenhum contrato novo' },
+        { id: 'Taxa de ativação paga', cor: '#f2a516', vazio: 'Ninguém aqui' },
+        { id: 'Implantação', cor: '#22b8d4', dica: 'espaço, cadastro e cardápio', vazio: 'Ninguém aqui' },
+        { id: 'Treinamento', cor: '#6d5bd0', dica: 'equipe e processo', vazio: 'Ninguém aqui' },
+        { id: 'Primeira venda', cor: '#1597b0', dica: 'loja aberta no iFood', vazio: 'Ninguém aqui' },
+        { id: 'Operação rodando', cor: '#1a9e5c', dica: 'onboarding concluído', limite: 8, vazio: 'Ninguém concluiu ainda' },
+      ].map(e => ({ ...e, nome: e.id }));
+      let clientes = [], ob = [], cs = [];
+      try { [ob, cs] = await Promise.all([Store.list('cs_onboarding').catch(() => []), Store.list('cs').catch(() => [])]); } catch {}
+      const saiu = new Set(cs.filter(r => r.data_saida_prevista && r.data_saida_prevista <= hoje).map(r => norm(r.loja)));
+      const etapaSalva = () => Object.fromEntries(ob.map(o => [o.id, o]));
+      // sem etapa marcada: deduz pelo cadastro (início real passou = rodando; taxa paga = taxa paga; senão contrato assinado)
+      const etapaDe = c => { const o = etapaSalva()[c.id]; if (o && o.etapa) return o.etapa;
+        if (c.data_entrada_real && c.data_entrada_real <= hoje) return 'Operação rodando'; if (c.taxa_paga_em) return 'Taxa de ativação paga'; return 'Contrato assinado'; };
+      const desdeDe = c => { const o = etapaSalva()[c.id]; const d = o && o.desde ? o.desde : (c.data_entrada_real && c.data_entrada_real <= hoje ? c.data_entrada_real : (c.taxa_paga_em || c.data_entrada_contrato || null)); return d && d <= hoje ? d : null; };
+      const podeMover = Store.podeEditar('cs_onboarding');
+      let kb = null;
+      function preencheFiltros() {
+        const op = (id, vals) => { const s = $(id); const v = s.value; s.innerHTML = s.options[0].outerHTML + [...new Set(vals.filter(Boolean))].sort().map(x => `<option>${esc(x)}</option>`).join(''); s.value = v; };
+        op('#ob-hub', HUBS); op('#ob-mod', clientes.map(c => String(c.modelo || '').toUpperCase())); op('#ob-vend', clientes.map(c => c.fechou));
+      }
+      function desenha() {
+        const h = $('#ob-hub').value, m = $('#ob-mod').value, v = $('#ob-vend').value, q = norm($('#ob-busca').value);
+        const itens = clientes.filter(c => !saiu.has(norm(c.nome_loja)) && (!h || c.hub === h) && (!m || String(c.modelo || '').toUpperCase() === m) && (!v || c.fechou === v) && (!q || norm(c.nome_loja + ' ' + c.nome_cliente).includes(q)))
+          .sort((a, b) => String(desdeDe(b) || '').localeCompare(String(desdeDe(a) || '')));
+        const andamento = itens.filter(c => etapaDe(c) !== 'Operação rodando').length;
+        $('#ob-info').textContent = `${andamento} em onboarding · ${itens.length - andamento} rodando`;
+        const op = { el: '#kb', colunas: ETAPAS, itens, podeMover, colunaDe: etapaDe,
+          card: c => { const d = desdeDe(c); const dias = d ? dates.diffDays(d, hoje) : null; const parado = etapaDe(c) !== 'Operação rodando' && dias > 15;
+            return `<b>${esc(c.nome_loja)}</b><small>${esc(c.nome_cliente || '')}${c.hub ? ' · ' + esc(c.hub) : ''}</small>
+              <span class="kb-t">${c.modelo ? `<span>${esc(String(c.modelo).toUpperCase())}</span>` : ''}${c.mensalidade_fixa ? `<span>${fmt.money(c.mensalidade_fixa)}</span>` : ''}${dias != null ? `<span class="${parado ? 'rd' : ''}">${dias === 0 ? 'hoje' : dias + ' dias na etapa'}</span>` : ''}${c.fechou ? `<span>${esc(c.fechou)}</span>` : ''}</span>`; },
+          aoAbrir: c => Dash.cliente(c),
+          aoMover: async (c, etapa) => {
+            if (!podeMover) throw new Error('Quem move o onboarding é o CS. Seu perfil só consulta.');
+            const ant = etapaSalva()[c.id] || { id: c.id, historico: [] };
+            const rec = { ...ant, id: c.id, loja: c.nome_loja, etapa, desde: hoje, historico: [...(ant.historico || []), { de: etapaDe(c), para: etapa, em: new Date().toISOString(), por: (Store.getSession() || {}).email || '' }].slice(-30) };
+            await Store.save('cs_onboarding', rec); ob = ob.filter(o => o.id !== c.id).concat(rec);
+            toast(`${c.nome_loja}: ${etapa}.`, 'ok');
+          } };
+        if (kb) kb.atualizar(itens); else kb = Kanban(op);
+      }
+      $$('#vkb select').forEach(s => s.addEventListener('change', desenha)); $('#ob-busca').addEventListener('input', desenha);
+      const vis = w => { $$('[data-vis]').forEach(x => x.setAttribute('aria-selected', x.dataset.vis === w)); $('#vkb').hidden = w !== 'kanban'; $('#crud').hidden = w !== 'lista'; };
+      $$('[data-vis]').forEach(b => b.onclick = () => vis(b.dataset.vis));
+      if (new URLSearchParams(location.search).get('vis') === 'lista') vis('lista');
+      CrudPage({ el: '#crud', table: 'comercial', fields: COMERCIAL_FIELDS, filterKey: 'hub', sortKey: 'data_entrada_real',
+        aoCarregar: rows => { clientes = rows; preencheFiltros(); desenha(); },
+        // 09/12/2026: venda nova cadastrada aqui → oferece fechar a negociação no CRM (para o funil e a taxa de fechamento baterem)
+        aoSalvar: async (rec, novo) => {
+          if (!novo || !Store.podeEditar('crm')) return;
+          const nz = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+          const alvo = [rec.nome_loja, rec.nome_cliente].map(nz).filter(x => x.length >= 3);
+          let deals = []; try { deals = await Store.list('crm'); } catch { return; }
+          const cand = deals.filter(d => d.etapa !== 'Negócio fechado' && alvo.some(a => { const t = nz(d.titulo), e = nz(d.empresa && d.empresa.nome); return t === a || e === a || (a.length >= 5 && (t.includes(a) || e.includes(a))); }));
+          if (!cand.length) return;
+          openModal({ title: 'Fechar a negociação no CRM?', body: `<p>Encontrei ${cand.length === 1 ? 'a negociação' : 'negociações'} de <b>${esc(rec.nome_loja || rec.nome_cliente)}</b> no CRM ainda aberta${cand.length === 1 ? '' : 's'}. Marque a que virou esta venda para ela entrar em "Negócio fechado" (assim o funil, a taxa de fechamento das propostas e a comissão batem).</p>
+            ${cand.map((d, i) => `<label class="row" style="gap:8px;margin:6px 0"><input type="radio" name="ng" value="${i}" ${i ? '' : 'checked'}> ${esc(d.titulo || (d.empresa && d.empresa.nome) || 'sem nome')} <span class="muted small">· ${esc(d.etapa || '')}</span></label>`).join('')}`,
+            actions: [{ label: 'Agora não', cls: 'ghost' }, { label: 'Mover para Negócio fechado', cls: 'primary', onClick: async dl => {
+              const d = cand[+dl.querySelector('[name=ng]:checked').value]; const agora = new Date().toISOString(), eu = (Store.getSession()?.user?.email || '').split('@')[0];
+              if (d.etapa === 'Perdido') { d.perdido_etapa = null; d.motivo_perda = null; d.motivo_detalhe = null; }
+              d.etapa = 'Negócio fechado'; d.etapa_desde = agora; if (!(Number(d.valor_total) > 0) && Number(rec.mensalidade_fixa) > 0) d.valor_total = Number(rec.mensalidade_fixa);
+              (d.historico = d.historico || []).push({ etapa: 'Negócio fechado', em: agora, por: eu || 'Equipe' });
+              await Store.save('crm', d); toast('Negociação movida para Negócio fechado', 'ok'); } }] });
+        } });
+    })();
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@
   <title>Leads · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
 </head>
 <body data-page="leads">
   <main class="content">
@@ -30,8 +31,9 @@
         <h2>Resumo dos leads</h2>
         <span class="muted small" id="updated"></span>
       </div>
-      <div class="kpis main" id="k-leads"></div>
-      <div class="charts" style="margin-top:16px">
+      <div class="dn-kpis" id="k-leads"></div>
+      <p class="muted small" style="margin:6px 0 10px">Clique em qualquer número ou barra para ver os leads e abrir cada um.</p>
+      <div class="charts">
         <div class="card"><h3>Leads por semana</h3><div class="chart-box"><canvas id="c-semana"></canvas></div></div>
         <div class="card"><h3>Leads por origem (UTM)</h3><div class="chart-box"><canvas id="c-origem"></canvas></div></div>
         <div class="card"><h3>Pedidos por mês informados</h3><div class="chart-box"><canvas id="c-pedidos"></canvas></div></div>
@@ -40,7 +42,7 @@
       <details class="more">
         <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
         <div class="more-body">
-          <div class="kpis" id="k-leads-mais"></div>
+          <div class="dn-kpis" id="k-leads-mais"></div>
         </div>
       </details>
     </section>
@@ -48,12 +50,12 @@
     <div id="crud"></div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
-  <script src="schemas.js?v=202611111700"></script>
-  <script src="crud.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="schemas.js?v=202612090010"></script>
+  <script src="crud.js?v=202612090730"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="dash.js?v=202611111700"></script>
+  <script src="dash.js?v=202612092100"></script>
   <script>
     const url = new URL('formulario-midias-sociais.html', location.href).href;
     $('#form-url').textContent = url;
@@ -67,26 +69,28 @@
     const page = CrudPage({ el: '#crud', table: 'leads', fields: LEADS_FIELDS, filterKey: 'status', sortKey: 'recebido_em' });
 
     const pct = (n, d) => d ? fmt.pct(Math.round(n / d * 1000) / 10) : '—';
+    // 08/12: todo número e toda barra abrem a lista de leads; cada lead abre o cadastro dele
+    const COLS = [['Recebido', l => l.recebido_em ? fmt.date(String(l.recebido_em).slice(0, 10)) : '—'], ['Nome', l => esc(l.nome || '—')], ['Loja', l => esc(l.nome_loja || '—')], ['Status', l => esc(l.status || 'Novo')], ['Pedidos/mês', l => esc(l.pedidos_mes || '—')], ['Origem', l => esc(l.utm_source || 'Sem UTM')]];
+    const abre = (t, arr) => () => Dash.lista(t, arr.slice().sort((a, b) => String(b.recebido_em || '').localeCompare(String(a.recebido_em || ''))), { colunas: COLS, subtitulo: `${arr.length} lead(s)`, verTxt: 'abrir lead →', aoAbrir: l => page.abrir(l.id) });
     async function resumo() {
       let leads = [];
       try { leads = await Store.list('leads'); } catch { return; }
       const now = Date.now();
-      const dias = d => leads.filter(l => l.recebido_em && now - new Date(l.recebido_em) <= d * 86400000).length;
-      const novos = leads.filter(l => (l.status || 'Novo') === 'Novo').length;
-      const vendem = leads.filter(l => l.situacao_delivery === 'Já vendo por delivery').length;
-      const imediato = leads.filter(l => l.prazo_inicio === 'Imediatamente').length;
-      const convertidos = leads.filter(l => l.status === 'Convertido').length;
-      const grandes = leads.filter(l => l.pedidos_mes === 'Mais de 400 pedidos').length;
-      Dash.kpis('#k-leads', [
-        { label: 'Leads recebidos', value: fmt.num(leads.length, 0), sub: `${dias(7)} nos últimos 7 dias` },
-        { label: 'Aguardando contato', value: fmt.num(novos, 0), sub: 'com status "Novo"' },
-        { label: 'Querem começar já', value: fmt.num(imediato, 0), sub: `${pct(imediato, leads.length)} dos leads` },
+      const ultimos = d => leads.filter(l => l.recebido_em && now - new Date(l.recebido_em) <= d * 86400000);
+      const dias = d => ultimos(d).length;
+      const L = f => leads.filter(f);
+      const novos = L(l => (l.status || 'Novo') === 'Novo'), vendem = L(l => l.situacao_delivery === 'Já vendo por delivery'), imediato = L(l => l.prazo_inicio === 'Imediatamente');
+      const convertidos = L(l => l.status === 'Convertido'), grandes = L(l => l.pedidos_mes === 'Mais de 400 pedidos');
+      Dash.kpis2('#k-leads', [
+        { label: 'Leads recebidos', value: fmt.num(leads.length, 0), alvo: leads.length, sub: `${dias(7)} nos últimos 7 dias`, abre: abre('Todos os leads', leads) },
+        { label: 'Aguardando contato', value: fmt.num(novos.length, 0), alvo: novos.length, cls: novos.length ? 'alerta' : '', sub: 'com status "Novo"', abre: abre('Aguardando contato', novos) },
+        { label: 'Querem começar já', value: fmt.num(imediato.length, 0), alvo: imediato.length, sub: `${pct(imediato.length, leads.length)} dos leads`, abre: abre('Querem começar já', imediato) },
       ]);
-      Dash.kpis('#k-leads-mais', [
-        { label: 'Últimos 30 dias', value: fmt.num(dias(30), 0), sub: 'leads recebidos' },
-        { label: 'Já vendem por delivery', value: pct(vendem, leads.length), sub: `${vendem} de ${leads.length} leads` },
-        { label: 'Mais de 400 pedidos/mês', value: fmt.num(grandes, 0), sub: 'operações maiores' },
-        { label: 'Convertidos', value: fmt.num(convertidos, 0), sub: `${pct(convertidos, leads.length)} dos leads` },
+      Dash.kpis2('#k-leads-mais', [
+        { label: 'Últimos 30 dias', value: fmt.num(dias(30), 0), alvo: dias(30), sub: 'leads recebidos', abre: abre('Leads dos últimos 30 dias', ultimos(30)) },
+        { label: 'Já vendem por delivery', value: pct(vendem.length, leads.length), sub: `${vendem.length} de ${leads.length} leads`, abre: abre('Já vendem por delivery', vendem) },
+        { label: 'Mais de 400 pedidos/mês', value: fmt.num(grandes.length, 0), alvo: grandes.length, sub: 'operações maiores', abre: abre('Mais de 400 pedidos/mês', grandes) },
+        { label: 'Convertidos', value: fmt.num(convertidos.length, 0), alvo: convertidos.length, sub: `${pct(convertidos.length, leads.length)} dos leads`, abre: abre('Convertidos', convertidos) },
       ]);
       graficos(leads);
       $('#updated').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
@@ -99,15 +103,20 @@
       const chave = d => dates.toISO(seg(d));
       const porSemana = Dash.countBy(leads.filter(l => l.recebido_em), l => chave(l.recebido_em));
       Dash.bar('c-semana', { labels: semanas.map(d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })),
-        datasets: [{ label: 'Leads', data: semanas.map(d => porSemana[dates.toISO(d)] || 0) }] });
+        datasets: [{ label: 'Leads', data: semanas.map(d => porSemana[dates.toISO(d)] || 0) }],
+        onClick: i => abre('Semana de ' + semanas[i].toLocaleDateString('pt-BR'), leads.filter(l => l.recebido_em && chave(l.recebido_em) === dates.toISO(semanas[i])))() });
       const origem = Object.entries(Dash.countBy(leads, l => l.utm_source || 'Sem UTM')).sort((a, b) => b[1] - a[1]);
-      Dash.bar('c-origem', { labels: origem.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', data: origem.map(e => e[1]) }] });
+      Dash.bar('c-origem', { labels: origem.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', data: origem.map(e => e[1]) }],
+        onClick: i => abre('Origem: ' + origem[i][0], leads.filter(l => (l.utm_source || 'Sem UTM') === origem[i][0]))() });
+      const deCampo = (lista, campo, v) => leads.filter(l => v === 'Não informado' ? !lista.includes(l[campo]) : l[campo] === v);
       const ordem = (lista, campo) => lista.map(o => [o, leads.filter(l => l[campo] === o).length])
         .concat([['Não informado', leads.filter(l => !lista.includes(l[campo])).length]]).filter(e => e[1]);
       const ped = ordem(['Mais de 400 pedidos', 'De 150 a 400', 'De 60 a 150', 'Menos de 60'], 'pedidos_mes');
-      Dash.bar('c-pedidos', { labels: ped.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', color: Dash.css('--series-3'), data: ped.map(e => e[1]) }] });
+      Dash.bar('c-pedidos', { labels: ped.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', color: Dash.css('--series-3'), data: ped.map(e => e[1]) }],
+        onClick: i => abre('Pedidos/mês: ' + ped[i][0], deCampo(['Mais de 400 pedidos', 'De 150 a 400', 'De 60 a 150', 'Menos de 60'], 'pedidos_mes', ped[i][0]))() });
       const pr = ordem(['Imediatamente', 'Entre 1 e 3 meses', 'Acima de 3 meses'], 'prazo_inicio');
-      Dash.bar('c-prazo', { labels: pr.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', color: Dash.css('--series-2'), data: pr.map(e => e[1]) }] });
+      Dash.bar('c-prazo', { labels: pr.map(e => e[0]), horizontal: true, datasets: [{ label: 'Leads', color: Dash.css('--series-2'), data: pr.map(e => e[1]) }],
+        onClick: i => abre('Começar: ' + pr[i][0], deCampo(['Imediatamente', 'Entre 1 e 3 meses', 'Acima de 3 meses'], 'prazo_inicio', pr[i][0]))() });
     }
     resumo();
     Dash.onThemeChange(resumo);

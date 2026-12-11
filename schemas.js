@@ -17,6 +17,7 @@ const COMERCIAL_FIELDS = [
   { key: 'data_entrada_contrato', label: 'Início previsto (Contrato)', type: 'date', list: true, aliases: ['Data de Entrada (Contrato)'] },
   { key: 'data_entrada_real', label: 'Início real', type: 'date', list: true, aliases: ['Data de Entrada (Real)'] },
   { key: 'cnpj', label: 'CNPJ', type: 'cnpj' },
+  { key: 'id_erp', label: 'Código do cliente no ERP', type: 'text', hint: 'Liga as conversas do atendimento, o card e o faturamento sem depender do nome. No card do cliente, use "Ligar ao cliente do ERP".' },
   { key: 'data_primeiro_pagamento', label: 'Data do 1º pagamento', type: 'date', aliases: ['Data do 1o pagamento', 'Data do primeiro pagamento'] },
   { key: 'valor_primeira_mensalidade', label: 'Valor da 1ª mensalidade', type: 'money', aliases: ['Valor da 1a mensalidade', 'Valor da primeira mensalidade'] },
   { key: 'email', label: 'E-mail', type: 'email' },

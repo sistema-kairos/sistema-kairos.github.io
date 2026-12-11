@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3c52">
+  <title>Agentes · Órion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css?v=202611111700">
+  <style>
+    /* Agentes: identidade do Kairos (azul escuro + ciano) com o vidro do Órion 2027 */
+    .ag-wrap{position:relative}
+    .ag-wrap::before{content:"";position:absolute;inset:-30px -20px auto;height:320px;z-index:-1;pointer-events:none;
+      background:radial-gradient(520px 220px at 12% 10%,rgba(34,184,212,.20),transparent 70%),radial-gradient(420px 200px at 88% 0%,rgba(11,60,82,.14),transparent 70%)}
+    .ag-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+    .ag-kpi{all:unset;cursor:pointer;display:grid;gap:4px;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.7);
+      background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.62));box-shadow:0 10px 26px rgba(11,60,82,.10),inset 0 1px 0 #fff;backdrop-filter:blur(14px);transition:transform .25s,box-shadow .25s}
+    .ag-kpi:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(11,60,82,.16)}
+    .ag-kpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    .ag-kpi span{font-size:12px;color:var(--text-2);font-weight:600;letter-spacing:.02em}
+    .ag-kpi b{font-size:28px;line-height:1;color:var(--brand);font-variant-numeric:tabular-nums}
+    .ag-kpi small{color:var(--muted);font-size:12px}
+    .ag-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,60,82,.06);margin-bottom:16px;flex-wrap:wrap}
+    .ag-tabs button{all:unset;cursor:pointer;padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-2);transition:background .2s,color .2s}
+    .ag-tabs button[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(11,60,82,.25)}
+    .ag-tabs button:focus-visible{outline:2px solid var(--focus)}
+    .ag-tabs .n{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(34,184,212,.25);font-size:11px;text-align:center}
+    .ag-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .ag-bar input[type=search]{flex:1;min-width:220px}
+    .ag-chip{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:12.5px;font-weight:600;color:var(--text-2)}
+    .ag-chip[aria-pressed="true"]{background:var(--accent-50);border-color:var(--accent);color:var(--accent-700)}
+    /* pastas de vidro por área */
+    .ag-pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+    .ag-pasta{all:unset;cursor:pointer;position:relative;display:grid;gap:10px;padding:18px 18px 16px;border-radius:22px;overflow:hidden;
+      border:1px solid rgba(255,255,255,.75);background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(232,244,248,.7));
+      box-shadow:0 12px 30px rgba(11,60,82,.11),inset 0 1px 0 #fff;backdrop-filter:blur(16px) saturate(1.2);
+      transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;animation:agIn .5s both}
+    .ag-pasta::before{content:"";position:absolute;left:18px;top:0;width:64px;height:6px;border-radius:0 0 8px 8px;background:var(--cor,var(--accent))}
+    .ag-pasta:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 18px 38px rgba(11,60,82,.18)}
+    .ag-pasta:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+    .ag-pasta[aria-expanded="true"]{box-shadow:0 0 0 2px var(--cor,var(--accent)),0 18px 38px rgba(11,60,82,.18)}
+    .ag-pasta h3{margin:0;font-size:16px;color:var(--brand)}
+    .ag-pasta .meta{display:flex;gap:6px;flex-wrap:wrap}
+    .ag-pasta .meta span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(11,60,82,.06);color:var(--text-2);font-weight:600}
+    .ag-pasta .meta span.on{background:var(--good-bg);color:var(--good-text)}
+    .ag-pasta .meta span.pd{background:var(--warning-bg);color:var(--warning-text)}
+    .ag-pasta .dots{display:flex;gap:4px;flex-wrap:wrap}
+    .ag-pasta .dots i{width:9px;height:9px;border-radius:50%;background:rgba(11,60,82,.14)}
+    .ag-pasta .dots i.on{background:var(--good)}
+    .ag-pasta .seu{position:absolute;right:14px;top:14px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-700)}
+    .ag-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:20px}
+    .ag-item{position:relative;display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;animation:agIn .4s both;cursor:pointer}
+    .ag-item:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,60,82,.12)}
+    .ag-item:focus-visible{outline:2px solid var(--focus)}
+    .ag-item.ligado{border-color:rgba(26,158,92,.45);box-shadow:inset 3px 0 0 var(--good),var(--shadow)}
+    .ag-item .topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .ag-item h4{margin:0;font-size:14.5px;color:var(--text)}
+    .ag-item p{margin:0;font-size:13px;color:var(--text-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .ag-item .tags{display:flex;gap:5px;flex-wrap:wrap}
+    .ag-item .tags span{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2)}
+    .ag-item .tags span.ok{background:var(--accent-50);color:var(--accent-700)}
+    .ag-item .tags span.nv{background:#0b3c52;color:#fff}
+    .ag-item .tags span.pd{background:var(--warning-bg);color:var(--warning-text);font-weight:700}
+    /* interruptor */
+    .ag-sw{all:unset;flex:none;cursor:pointer;width:42px;height:24px;border-radius:999px;background:#cfd8de;position:relative;transition:background .25s}
+    .ag-sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+    .ag-sw[aria-checked="true"]{background:var(--good)}
+    .ag-sw[aria-checked="true"]::after{transform:translateX(18px)}
+    .ag-sw:disabled{opacity:.45;cursor:not-allowed}
+    .ag-sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    .ag-fora{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+    /* pendências */
+    .ag-pend{display:grid;gap:8px}
+    .ag-p{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--border);animation:agIn .35s both}
+    .ag-p .d{min-width:44px;text-align:center;padding:6px 0;border-radius:10px;background:var(--surface-2);font-size:11px;color:var(--text-2);font-weight:700}
+    .ag-p .d.velha{background:var(--critical-bg,#fde4e4);color:var(--critical-text)}
+    .ag-p b{display:block;font-size:14px}
+    .ag-p small{color:var(--muted)}
+    .ag-p p{margin:4px 0 0;font-size:13px;color:var(--text-2)}
+    /* criar */
+    .ag-criar{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-items:start}
+    @media(max-width:900px){.ag-criar{grid-template-columns:1fr}}
+    .ag-passos{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+    .ag-passos button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface-2)}
+    .ag-passos button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:11px}
+    .ag-passos button.at{background:var(--brand);color:#fff}
+    .ag-passos button.at i{color:var(--brand)}
+    .ag-passos button.feito{color:var(--good-text);background:var(--good-bg)}
+    .ag-campo{display:grid;gap:6px;margin-bottom:14px}
+    .ag-campo label{font-weight:600;font-size:13.5px}
+    .ag-campo small{color:var(--muted)}
+    .ag-campo input,.ag-campo select,.ag-campo textarea{width:100%}
+    .ag-campo textarea{min-height:96px}
+    .ag-fontes{display:flex;gap:8px;flex-wrap:wrap}
+    .ag-modelos{display:grid;gap:8px}
+    .ag-modelo{all:unset;cursor:pointer;display:grid;gap:3px;padding:10px 12px;border-radius:12px;border:1px dashed var(--accent);background:var(--accent-50);font-size:13px}
+    .ag-modelo b{color:var(--brand)}
+    .ag-modelo:hover{background:#d4eff5}
+    .ag-modelo:focus-visible{outline:2px solid var(--focus)}
+    .ag-prev{position:sticky;top:12px;padding:16px;border-radius:20px;color:#fff;background:linear-gradient(160deg,#0b3c52,#104b66 60%,#0d7186);box-shadow:0 16px 34px rgba(11,60,82,.3)}
+    .ag-prev h3{margin:0 0 6px;font-size:17px;color:#fff}
+    .ag-prev dl{margin:12px 0 0;display:grid;gap:8px}
+    .ag-prev dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-soft)}
+    .ag-prev dd{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap}
+    .ag-sit{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+    .ag-sit.aguardando{background:var(--warning-bg);color:var(--warning-text)}
+    .ag-sit.construcao{background:var(--accent-50);color:var(--accent-700)}
+    .ag-sit.pronto{background:var(--good-bg);color:var(--good-text)}
+    .ag-sit.recusado{background:#fde4e4;color:var(--critical-text)}
+    .ag-vazio{text-align:center;padding:28px 16px}
+    .ag-vazio p{color:var(--text-2);margin:6px 0 14px}
+    .ag-ficha dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}
+    .ag-ficha dt{color:var(--muted);font-size:12.5px;font-weight:600}
+    .ag-ficha dd{margin:0;font-size:13.5px;line-height:1.45}
+    #pastas,#pastasP{margin:4px 0 22px}
+    @keyframes agIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.ag-pasta,.ag-item,.ag-p{animation:none}.ag-pasta,.ag-item,.ag-kpi,.ag-sw::after{transition:none}}
+  </style>
+</head>
+<body data-page="agentes">
+  <main class="content ag-wrap">
+    <header class="page-head">
+      <div><h1>Agentes</h1><p>Os agentes do Comercial, do CS e do Marketing, incluindo os que já trabalham no Órion 2027 e ajudam aqui, e o espaço para você criar os seus. Eles começam desligados: ligue os que ajudam o seu dia.</p></div>
+    </header>
+    <div class="ag-kpis" id="kpis"></div>
+    <div class="ag-tabs" role="tablist" id="abas"></div>
+    <div id="corpo"><div class="card"><p class="muted">Carregando…</p></div></div>
+  </main>
+  <script src="config.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="gf.js?v=202612081930"></script>
+  <script src="agentes.js?v=202612090030"></script>
+</body>
+</html>

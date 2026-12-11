@@ -2,6 +2,10 @@
 
 Sistema web estático (HTML + CSS + JavaScript, sem build) para substituir as planilhas de **Comercial** e **CS**, com dashboards e um painel de **status dos sistemas** (Hubs Savassi, Cidade Nova, Castelo e Buritis, ChatPro e push de pedidos). Roda direto no **GitHub Pages**.
 
+
+> **Railway:** o Kairos, o site e o banco estão passando do GitHub Pages, da Cloudflare e do Supabase para o Railway.
+> O passo a passo está em [`servidor/RAILWAY.md`](servidor/RAILWAY.md). Até o dia da virada, os arquivos continuam funcionando como antes.
+
 ## Páginas
 
 | Página | Arquivo | O que faz |

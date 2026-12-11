@@ -7,96 +7,69 @@
   <title>Dashboard CS · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
 </head>
 <body data-page="dash-cs">
-  <main class="content">
+  <main class="content dn">
     <header class="page-head">
-      <div><h1>Dashboard CS</h1><p>Churn de faturamento: clientes em aviso prévio e clientes que já saíram</p></div>
+      <div><h1>Dashboard CS</h1><p>Churn de faturamento: clientes em aviso prévio e clientes que já saíram. Clique em qualquer número, barra ou linha para chegar ao cliente.</p></div>
     </header>
-    <div class="filters" id="filters"></div>
+    <div class="dn-filtros" id="filtros"></div>
 
-    <section class="dash-section">
-      <div class="section-head">
-        <span class="badge lime">Resumo</span>
-        <h2>Churn de faturamento</h2>
+    <nav class="mk-tabs" role="tablist" aria-label="Partes do Dashboard CS">
+      <button role="tab" data-aba="ap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Em aviso prévio</button>
+      <button role="tab" data-aba="saidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Saídas e churn</button>
+      <button role="tab" data-aba="atendimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Atendimento do Rôni</button>
+      <a class="mk-link" href="clientes.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Carteira de clientes →</a>
+    </nav>
+    <div class="dn-hero" id="k-resumo"></div>
+    <div class="mk-pane" data-pane="ap">
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge warn">Em aviso prévio</span><h2>Faturamento a perder</h2><span class="muted">Situação atual: não depende do período</span></div>
+      <div class="dn-kpis denso" id="k-ap"></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>A perder por mês de saída</h3><p>Clique numa barra para ver os clientes</p><div class="chart-box"><canvas id="c-ap-mes"></canvas></div></div>
+        <div class="dn-g"><h3>Reuniões de A.P</h3><p>Clique para ver quem está em cada situação</p><div class="chart-box"><canvas id="c-ap-reuniao"></canvas></div></div>
       </div>
-      <div class="kpis main" id="k-resumo"></div>
-      <details class="more">
-        <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
-        <div class="more-body">
-          <div class="kpis" id="k-resumo-mais"></div>
-          <p class="muted small note">Faturamento de cada cliente = mensalidade fixa + (taxa variável × faturamento mensal médio do cliente). No modelo DK, a taxa variável é o valor em R$ do cadastro.
-            Churn = esse faturamento ÷ faturamento mensal base da empresa.</p>
-        </div>
-      </details>
+      <div class="card table-card dn-tab"><div class="table-wrap"><table class="data static"><thead><tr>
+        <th>Saída prevista</th><th class="num">Faltam</th><th>Loja</th><th>Cliente</th><th>Hub</th><th class="num">Faturamento a perder</th><th class="num">% da base</th><th>Reunião de A.P</th>
+      </tr></thead><tbody id="t-ap"></tbody></table></div></div>
     </section>
-
-    <section class="dash-section">
-      <div class="section-head">
-        <span class="badge warn">Em aviso prévio</span>
-        <h2>Clientes em A.P: faturamento a perder</h2>
-        <span class="muted small">Situação atual, não depende do período</span>
+    </div>
+    <div class="mk-pane" data-pane="saidas" hidden>
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge down">Saíram</span><h2>Faturamento perdido</h2><span class="muted" id="saiu-periodo"></span></div>
+      <div class="dn-kpis denso" id="k-saiu"></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>Churn de faturamento por mês</h3><p>% da base perdida em cada mês</p><div class="chart-box"><canvas id="c-churn-mes"></canvas></div></div>
+        <div class="dn-g"><h3>Faturamento perdido por hub</h3><p>Clique num hub para ver os clientes</p><div class="chart-box"><canvas id="c-hub"></canvas></div></div>
+        <div class="dn-g"><h3>Perdido por tipo de contrato</h3><p>DS, DK e os demais modelos</p><div class="chart-box"><canvas id="c-modelo"></canvas></div></div>
+        <div class="dn-g"><h3>Perdido por quem vendeu</h3><p>Quem fechou o contrato, pelo cadastro do Comercial</p><div class="chart-box"><canvas id="c-vendedor"></canvas></div></div>
+        <div class="dn-g"><h3>Tempo de vida de quem saiu</h3><p>Quanto tempo o cliente ficou</p><div class="chart-box"><canvas id="c-vida"></canvas></div></div>
       </div>
-      <div class="kpis main" id="k-ap"></div>
-      <details class="more">
-        <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
-        <div class="more-body">
-          <div class="kpis" id="k-ap-mais"></div>
-          <div class="charts">
-            <div class="card"><h3>Faturamento a perder por mês de saída</h3><div class="chart-box"><canvas id="c-ap-mes"></canvas></div></div>
-            <div class="card"><h3>Reuniões de A.P</h3><div class="chart-box"><canvas id="c-ap-reuniao"></canvas></div></div>
-          </div>
-          <div class="card table-card">
-            <div class="table-wrap"><table class="data static"><thead><tr>
-              <th>Saída prevista</th><th class="num">Faltam</th><th>Loja</th><th>Cliente</th><th>Hub</th>
-              <th class="num">Faturamento a perder</th><th class="num">% da base</th><th>Reunião de A.P</th>
-            </tr></thead><tbody id="t-ap"></tbody></table></div>
-          </div>
-        </div>
-      </details>
+      <div class="card table-card dn-tab"><div class="table-wrap"><table class="data static"><thead><tr>
+        <th>Saída</th><th>Loja</th><th>Cliente</th><th>Hub</th><th class="num">Faturamento perdido</th><th class="num">% da base</th><th class="num">Tempo de vida</th>
+      </tr></thead><tbody id="t-saiu"></tbody></table></div></div>
+      <p class="muted small" style="margin-top:10px">Faturamento de cada cliente = mensalidade fixa + (taxa variável × faturamento mensal médio). No DK, a taxa variável é o valor em R$ do cadastro. Churn = esse faturamento ÷ faturamento mensal base (<a href="configuracoes.html">alterar em Configurações</a>).</p>
     </section>
-
-    <section class="dash-section">
-      <div class="section-head">
-        <span class="badge down">Saíram</span>
-        <h2>Clientes que saíram: faturamento perdido</h2>
-        <span class="muted small" id="saiu-periodo"></span>
-      </div>
-      <div class="kpis main" id="k-saiu"></div>
-      <details class="more">
-        <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
-        <div class="more-body">
-          <div class="kpis" id="k-saiu-mais"></div>
-          <div class="charts">
-            <div class="card"><h3>Churn de faturamento por mês</h3><div class="chart-box"><canvas id="c-churn-mes"></canvas></div></div>
-            <div class="card"><h3>Tempo de vida dos clientes que saíram</h3><div class="chart-box"><canvas id="c-vida"></canvas></div></div>
-            <div class="card"><h3>Faturamento perdido por hub</h3><div class="chart-box"><canvas id="c-hub"></canvas></div></div>
-          </div>
-          <div class="card table-card">
-            <div class="table-wrap"><table class="data static"><thead><tr>
-              <th>Saída</th><th>Loja</th><th>Cliente</th><th>Hub</th><th class="num">Faturamento perdido</th><th class="num">% da base</th><th class="num">Tempo de vida</th>
-            </tr></thead><tbody id="t-saiu"></tbody></table></div>
-          </div>
-        </div>
-      </details>
-    </section>
+    </div>
+    <div class="mk-pane" data-pane="atendimento" hidden>
+    <section class="dn-sec" id="sec-atd"><div class="dn-sec-h"><span class="badge lilac">Atendimento</span><h2>Atendimento do Rôni (CS)</h2><span class="muted">Últimos 30 dias. Clique para abrir na Central de atendimento.</span></div><div id="atd-cs"></div></section>
+    </div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="schemas.js?v=202611111700"></script>
-  <script src="dash.js?v=202611111700"></script>
+  <script src="dash.js?v=202612092100"></script>
   <script>
-    $('#filters').innerHTML = Dash.filtersHTML();
     let comercial = [], cs = [];
     let BASE = window.APP_CONFIG.faturamentoMensalBase || 120000;
     const AP_BADGE = { 'Realizada': 'ok', 'Agendada': 'neutral', 'Pendente': 'warn', 'Não realizada': 'down' };
 
-    // faturamento mensal que a empresa recebe do cliente
+    // faturamento mensal que a empresa recebe do cliente (mesma regra de antes)
     const fixa = r => Number(r.mensalidade_fixa) || 0;
-    // DK: taxa variável em R$ digitada no cadastro; demais: % sobre o faturamento médio.
-    // Registros antigos sem modelo/valor buscam no Comercial pela loja.
     const doComercial = r => comercial.find(c => norm(c.nome_loja) === norm(r.loja)) || {};
     const variavel = r => {
       const com = doComercial(r);
@@ -107,109 +80,114 @@
     const somaReceita = arr => arr.reduce((s, r) => s + receita(r), 0);
     const pctBase = v => BASE ? v / BASE * 100 : null;
     const pctTxt = v => fmt.pct(Math.round(pctBase(v) * 100) / 100);
+    const modeloDe = r => String(r.modelo || doComercial(r).modelo || 'Sem modelo').trim().toUpperCase() || 'SEM MODELO';
+    const vendedorDe = r => doComercial(r).fechou || 'Sem registro';
+    const COLS = [['Loja', r => esc(r.loja)], ['Cliente', r => esc(r.nome_cliente || '—')], ['Hub', r => esc(r.hub || '—')], ['Faturamento', r => fmt.money(receita(r)), 'num'], ['Saída', r => r.data_saida_prevista ? fmt.date(r.data_saida_prevista) : 'sem data']];
+    const abre = (titulo, arr, sub) => () => Dash.lista(titulo, arr.slice().sort((a, b) => receita(b) - receita(a)), { colunas: COLS, subtitulo: sub || `${arr.length} cliente(s) · ${fmt.money(somaReceita(arr))}/mês` });
+
+    function filtrosHTML() {
+      const modelos = [...new Set(cs.map(modeloDe))].sort();
+      const vend = [...new Set([...(window.VENDEDORES || []), ...cs.map(vendedorDe)])].filter(Boolean).sort();
+      $('#filtros').innerHTML = `
+        <select class="input" id="f-hub"><option value="">Todos os hubs</option>${HUBS.map(h => `<option>${esc(h)}</option>`).join('')}</select>
+        ${Dash.periodoHTML()}
+        <select class="input" id="f-modelo"><option value="">Todos os tipos de contrato</option>${modelos.map(m => `<option>${esc(m)}</option>`).join('')}</select>
+        <select class="input" id="f-vend"><option value="">Todos os vendedores</option>${vend.map(v => `<option>${esc(v)}</option>`).join('')}</select>
+        <input class="input" type="search" id="f-busca" placeholder="Buscar cliente ou loja">
+        <button class="dn-limpar" id="f-limpar">Limpar filtros</button>
+        <span class="dn-info" id="f-info"></span>`;
+      $$('#filtros select').forEach(s => s.addEventListener('change', render));
+      $('#f-busca').addEventListener('input', render);
+      $('#f-limpar').onclick = () => { $$('#filtros select').forEach(s => { s.selectedIndex = s.id === 'f-periodo' ? 3 : 0; }); $('#f-busca').value = ''; render(); };
+    }
 
     function render() {
-      const hub = $('#f-hub').value;
+      const hub = $('#f-hub').value, mod = $('#f-modelo').value, vend = $('#f-vend').value, q = norm($('#f-busca').value);
       const today = dates.today();
-      const base = cs.filter(r => !hub || r.hub === hub);
+      const base = cs.filter(r => (!hub || r.hub === hub) && (!mod || modeloDe(r) === mod) && (!vend || vendedorDe(r) === vend) && (!q || norm(r.loja + ' ' + (r.nome_cliente || '')).includes(q)));
 
-      // A.P = pediu para sair e a data de saída ainda não chegou (ou não foi definida)
       const emAP = base.filter(r => !r.data_saida_prevista || r.data_saida_prevista > today)
         .sort((a, b) => (a.data_saida_prevista || '9999').localeCompare(b.data_saida_prevista || '9999'));
-      // saíram = data de saída já passou, dentro do período escolhido
       const todasSaidas = base.filter(r => r.data_saida_prevista && r.data_saida_prevista <= today);
-      const { from, to } = Dash.periodRange($('#f-periodo').value, todasSaidas.map(r => dates.ym(r.data_saida_prevista)));
+      const { from, to } = Dash.range($('#f-periodo').value, todasSaidas.map(r => dates.ym(r.data_saida_prevista)));
       const saiu = todasSaidas.filter(r => { const m = dates.ym(r.data_saida_prevista); return m >= from && m <= to; })
         .sort((a, b) => b.data_saida_prevista.localeCompare(a.data_saida_prevista));
       const nMeses = dates.monthRange(from, to).length;
-      $('#f-info').textContent = `Saídas de ${fmt.month(from)} a ${fmt.month(to)}`;
-      $('#saiu-periodo').textContent = `Saídas de ${fmt.month(from)} a ${fmt.month(to)}`;
+      const per = from === to ? fmt.month(from) : `${fmt.month(from)} a ${fmt.month(to)}`;
+      $('#f-info').textContent = `Saídas: ${per}`;
+      $('#saiu-periodo').textContent = `Saídas de ${per}`;
 
-      const aPerder = somaReceita(emAP);
-      const perdido = somaReceita(saiu);
+      const aPerder = somaReceita(emAP), perdido = somaReceita(saiu);
+      const pctN = v => Math.round(pctBase(v) * 100) / 100;
 
-      // ---------- resumo ----------
-      Dash.kpis('#k-resumo-mais', [
-        { label: 'Faturamento mensal base', value: fmt.money(BASE), sub: '<a href="configuracoes.html">Alterar em Configurações</a>' },
-      ]);
-      Dash.kpis('#k-resumo', [
-        { label: 'Churn em A.P (a perder)', value: pctTxt(aPerder), sub: `${fmt.money(aPerder)}/mês de ${emAP.length} cliente(s)` },
-        { label: 'Churn realizado no período', value: pctTxt(perdido), sub: `${fmt.money(perdido)}/mês · média de ${pctTxt(perdido / nMeses)} ao mês` },
-        { label: 'Faturamento após as saídas em A.P', value: fmt.money(BASE - aPerder), sub: `${pctTxt(BASE - aPerder)} da base mantida` },
+      // ---------- resumo (faixa escura, no padrão do Órion 2027) ----------
+      Dash.kpis2('#k-resumo', [
+        { icone: 'alvo', label: 'Churn em A.P (a perder)', value: pctTxt(aPerder), alvo: pctN(aPerder), sub: `${fmt.money(aPerder)}/mês de ${emAP.length} cliente(s)`, abre: abre('Clientes em aviso prévio', emAP) },
+        { icone: 'grafico', label: 'Churn realizado no período', value: pctTxt(perdido), alvo: pctN(perdido), sub: `${fmt.money(perdido)}/mês · média de ${pctTxt(perdido / nMeses)} ao mês`, abre: abre('Clientes que saíram · ' + per, saiu) },
+        { icone: 'dinheiro', label: 'Faturamento após as saídas em A.P', value: fmt.money(BASE - aPerder), sub: `${pctTxt(BASE - aPerder)} da base de ${fmt.money(BASE)}`, abre: abre('Quem vai sair e muda esse número', emAP) },
       ]);
 
       // ---------- em A.P ----------
       const em30 = dates.addDays(today, 30);
       const prox30 = emAP.filter(r => r.data_saida_prevista && r.data_saida_prevista <= em30);
+      const semData = emAP.filter(r => !r.data_saida_prevista);
       const reun = Dash.countBy(emAP, r => r.reuniao_ap || 'Pendente');
-      Dash.kpis('#k-ap', [
-        { label: 'Clientes em A.P', value: fmt.num(emAP.length, 0), sub: emAP.filter(r => !r.data_saida_prevista).length ? `${emAP.filter(r => !r.data_saida_prevista).length} sem data de saída` : 'com saída já agendada' },
-        { label: 'Faturamento a perder', value: fmt.money(aPerder), sub: `${pctTxt(aPerder)} da base · ${fmt.money(Dash.sum(emAP, 'mensalidade_fixa'))} fixa + ${fmt.money(emAP.reduce((s, r) => s + variavel(r), 0))} variável` },
-        { label: 'Saem nos próximos 30 dias', value: fmt.num(prox30.length, 0), sub: `${fmt.money(somaReceita(prox30))}/mês (${pctTxt(somaReceita(prox30))})` },
+      const pend = emAP.filter(r => (r.reuniao_ap || 'Pendente') === 'Pendente');
+      Dash.kpis2('#k-ap', [
+        { icone: 'pessoas', label: 'Clientes em A.P', value: fmt.num(emAP.length, 0), alvo: emAP.length, sub: semData.length ? `${semData.length} sem data de saída` : 'com saída já agendada', abre: abre('Clientes em aviso prévio', emAP) },
+        { icone: 'dinheiro', label: 'Faturamento a perder', value: fmt.money(aPerder), sub: `${pctTxt(aPerder)} da base · ${fmt.money(Dash.sum(emAP, 'mensalidade_fixa'))} fixa + ${fmt.money(emAP.reduce((s, r) => s + variavel(r), 0))} variável`, abre: abre('Faturamento a perder', emAP) },
+        { icone: 'relogio', label: 'Saem nos próximos 30 dias', value: fmt.num(prox30.length, 0), alvo: prox30.length, cls: prox30.length ? 'alerta' : '', sub: `${fmt.money(somaReceita(prox30))}/mês (${pctTxt(somaReceita(prox30))})`, abre: abre('Saem nos próximos 30 dias', prox30) },
+        { icone: 'mensagem', label: 'Reuniões de A.P pendentes', value: fmt.num(pend.length, 0), alvo: pend.length, cls: pend.length ? 'alerta' : '', sub: `${reun['Agendada'] || 0} agendadas · ${reun['Realizada'] || 0} realizadas`, abre: abre('Reunião de A.P pendente', pend) },
       ]);
-      Dash.kpis('#k-ap-mais', [
-        { label: 'Reuniões de A.P pendentes', value: fmt.num(reun['Pendente'] || 0, 0), sub: `${reun['Agendada'] || 0} agendadas · ${reun['Realizada'] || 0} realizadas` },
-      ]);
-
       const ultimoMes = emAP.map(r => dates.ym(r.data_saida_prevista)).filter(Boolean).sort().pop();
       const fimAP = ultimoMes && ultimoMes > today.slice(0, 7) ? ultimoMes : today.slice(0, 7);
       const mesesAP = dates.monthRange(today.slice(0, 7), fimAP);
       const apMes = Dash.sumBy(emAP.map(r => ({ m: dates.ym(r.data_saida_prevista), v: receita(r) })), x => x.m, 'v');
-      Dash.bar('c-ap-mes', {
-        labels: mesesAP.map(fmt.month), money: true,
-        datasets: [{ label: 'A perder', data: mesesAP.map(m => apMes[m] || 0) }],
-        afterLabel: v => `${pctTxt(v)} do faturamento base`,
-      });
-      const statusAP = REUNIAO_AP;
-      Dash.bar('c-ap-reuniao', { labels: statusAP, horizontal: true, datasets: [{ label: 'Clientes', data: statusAP.map(s => reun[s] || 0) }] });
-
-      $('#t-ap').innerHTML = emAP.map(r => {
-        const ap = r.reuniao_ap || 'Pendente';
-        return `<tr>
-          <td>${fmt.date(r.data_saida_prevista)}</td><td class="num">${r.data_saida_prevista ? dates.diffDays(today, r.data_saida_prevista) + ' dias' : '—'}</td>
-          <td>${esc(r.loja)}</td><td>${esc(r.nome_cliente || '—')}</td><td>${esc(r.hub || '—')}</td>
-          <td class="num">${fmt.money(receita(r))}</td><td class="num">${pctTxt(receita(r))}</td>
-          <td><span class="badge ${AP_BADGE[ap] || 'neutral'}">${esc(ap)}</span></td></tr>`;
-      }).join('') || '<tr><td colspan="8" class="empty">Nenhum cliente em aviso prévio.</td></tr>';
+      Dash.bar('c-ap-mes', { labels: mesesAP.map(fmt.month), money: true, datasets: [{ label: 'A perder', data: mesesAP.map(m => apMes[m] || 0) }],
+        afterLabel: v => `${pctTxt(v)} do faturamento base`, onClick: i => abre('Saem em ' + fmt.month(mesesAP[i]), emAP.filter(r => dates.ym(r.data_saida_prevista) === mesesAP[i]))() });
+      Dash.bar('c-ap-reuniao', { labels: REUNIAO_AP, horizontal: true, datasets: [{ label: 'Clientes', data: REUNIAO_AP.map(s => reun[s] || 0) }],
+        onClick: i => abre('Reunião de A.P: ' + REUNIAO_AP[i], emAP.filter(r => (r.reuniao_ap || 'Pendente') === REUNIAO_AP[i]))() });
+      $('#t-ap').innerHTML = emAP.map((r, i) => { const ap = r.reuniao_ap || 'Pendente';
+        return `<tr data-ap="${i}" tabindex="0"><td>${fmt.date(r.data_saida_prevista)}</td><td class="num">${r.data_saida_prevista ? dates.diffDays(today, r.data_saida_prevista) + ' dias' : '—'}</td>
+          <td>${esc(r.loja)}</td><td>${esc(r.nome_cliente || '—')}</td><td>${esc(r.hub || '—')}</td><td class="num">${fmt.money(receita(r))}</td><td class="num">${pctTxt(receita(r))}</td>
+          <td><span class="badge ${AP_BADGE[ap] || 'neutral'}">${esc(ap)}</span></td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Nenhum cliente em aviso prévio.</td></tr>';
+      $$('#t-ap tr[data-ap]').forEach(tr => { const f = () => Dash.cliente(emAP[+tr.dataset.ap]); tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
 
       // ---------- saíram ----------
       const baseCom = comercial.filter(c => !hub || c.hub === hub);
       const ini = from + '-01';
       const saiuAntes = new Set(cs.filter(c => c.data_saida_prevista && c.data_saida_prevista < ini).map(c => norm(c.loja)));
       const clientesInicio = baseCom.filter(c => (c.data_entrada_real || c.data_entrada_contrato || '0') < ini && !saiuAntes.has(norm(c.nome_loja))).length;
-      Dash.kpis('#k-saiu', [
-        { label: 'Clientes que saíram', value: fmt.num(saiu.length, 0), sub: 'no período' },
-        { label: 'Faturamento perdido', value: fmt.money(perdido), sub: `churn de ${pctTxt(perdido)} sobre ${fmt.money(BASE)}` },
-        { label: 'Churn de clientes', value: clientesInicio ? fmt.pct(Math.round(saiu.length / clientesInicio * 1000) / 10) : '—', sub: clientesInicio ? `${saiu.length} de ${clientesInicio} clientes no início do período` : 'sem base no Comercial' },
+      const vida = Dash.avg(saiu, 'tempo_vida');
+      Dash.kpis2('#k-saiu', [
+        { icone: 'pessoas', label: 'Clientes que saíram', value: fmt.num(saiu.length, 0), alvo: saiu.length, sub: 'no período', abre: abre('Clientes que saíram · ' + per, saiu) },
+        { icone: 'dinheiro', label: 'Faturamento perdido', value: fmt.money(perdido), sub: `churn de ${pctTxt(perdido)} sobre ${fmt.money(BASE)}`, abre: abre('Faturamento perdido · ' + per, saiu) },
+        { icone: 'grafico', label: 'Churn de clientes', value: clientesInicio ? fmt.pct(Math.round(saiu.length / clientesInicio * 1000) / 10) : '—', sub: clientesInicio ? `${saiu.length} de ${clientesInicio} clientes no início do período` : 'sem base no Comercial', abre: abre('Clientes que saíram · ' + per, saiu) },
+        { icone: 'relogio', label: 'Tempo de vida médio', value: saiu.length && vida !== null ? fmt.num(vida) + ' meses' : '—', sub: 'de quem saiu', abre: abre('Tempo de vida de quem saiu', saiu) },
       ]);
-      Dash.kpis('#k-saiu-mais', [
-        { label: 'Tempo de vida médio', value: saiu.length && Dash.avg(saiu, 'tempo_vida') !== null ? fmt.num(Dash.avg(saiu, 'tempo_vida')) + ' meses' : '—' },
-      ]);
-
       const meses = dates.monthRange(from, to);
       const perdMes = Dash.sumBy(saiu.map(r => ({ m: dates.ym(r.data_saida_prevista), v: receita(r) })), x => x.m, 'v');
-      Dash.bar('c-churn-mes', {
-        labels: meses.map(fmt.month), suffix: '%',
-        datasets: [{ label: 'Churn', data: meses.map(m => Math.round(pctBase(perdMes[m] || 0) * 100) / 100) }],
-        afterLabel: (v, c) => `${fmt.money(perdMes[meses[c.dataIndex]] || 0)}/mês perdidos`,
-      });
-      const buckets = [['até 3 meses', 0, 3], ['3 a 6', 3, 6], ['6 a 12', 6, 12], ['12 a 24', 12, 24], ['mais de 24', 24, Infinity]];
-      const comVida = saiu.filter(r => !isBlank(r.tempo_vida));
-      Dash.bar('c-vida', { labels: buckets.map(b => b[0]), datasets: [{ label: 'Clientes', data: buckets.map(([, a, b]) => comVida.filter(r => r.tempo_vida >= a && r.tempo_vida < b).length) }] });
+      Dash.bar('c-churn-mes', { labels: meses.map(fmt.month), suffix: '%', datasets: [{ label: 'Churn', data: meses.map(m => Math.round(pctBase(perdMes[m] || 0) * 100) / 100) }],
+        afterLabel: (v, c) => `${fmt.money(perdMes[meses[c.dataIndex]] || 0)}/mês perdidos`, onClick: i => abre('Saíram em ' + fmt.month(meses[i]), saiu.filter(r => dates.ym(r.data_saida_prevista) === meses[i]))() });
       const hubs = hub ? [hub] : HUBS;
       const porHub = Dash.sumBy(saiu.map(r => ({ h: r.hub || 'Sem hub', v: receita(r) })), x => x.h, 'v');
       const hubLabels = [...hubs, ...(porHub['Sem hub'] ? ['Sem hub'] : [])];
-      Dash.bar('c-hub', {
-        labels: hubLabels, horizontal: true, money: true,
-        datasets: [{ label: 'Perdido', data: hubLabels.map(h => porHub[h] || 0) }],
-        afterLabel: v => `${pctTxt(v)} do faturamento base`,
-      });
-
-      $('#t-saiu').innerHTML = saiu.map(r => `<tr>
-        <td>${fmt.date(r.data_saida_prevista)}</td><td>${esc(r.loja)}</td><td>${esc(r.nome_cliente || '—')}</td><td>${esc(r.hub || '—')}</td>
-        <td class="num">${fmt.money(receita(r))}</td><td class="num">${pctTxt(receita(r))}</td>
-        <td class="num">${isBlank(r.tempo_vida) ? '—' : fmt.num(r.tempo_vida) + ' meses'}</td></tr>`).join('')
+      Dash.bar('c-hub', { labels: hubLabels, horizontal: true, money: true, datasets: [{ label: 'Perdido', data: hubLabels.map(h => porHub[h] || 0) }],
+        afterLabel: v => `${pctTxt(v)} do faturamento base`, onClick: i => abre('Saíram do ' + hubLabels[i], saiu.filter(r => (r.hub || 'Sem hub') === hubLabels[i]))() });
+      const porMod = Dash.sumBy(saiu.map(r => ({ k: modeloDe(r), v: receita(r) })), x => x.k, 'v'); const mods = Object.keys(porMod).sort((a, b) => porMod[b] - porMod[a]);
+      Dash.bar('c-modelo', { labels: mods, money: true, datasets: [{ label: 'Perdido', data: mods.map(m => porMod[m]), color: Dash.css('--series-3') }],
+        onClick: i => abre('Saíram · ' + mods[i], saiu.filter(r => modeloDe(r) === mods[i]))() });
+      const porVend = Dash.sumBy(saiu.map(r => ({ k: vendedorDe(r), v: receita(r) })), x => x.k, 'v'); const vds = Object.keys(porVend).sort((a, b) => porVend[b] - porVend[a]);
+      Dash.bar('c-vendedor', { labels: vds, horizontal: true, money: true, datasets: [{ label: 'Perdido', data: vds.map(v => porVend[v]), color: Dash.css('--series-2') }],
+        onClick: i => abre('Saíram · vendidos por ' + vds[i], saiu.filter(r => vendedorDe(r) === vds[i]))() });
+      const buckets = [['até 3 meses', 0, 3], ['3 a 6', 3, 6], ['6 a 12', 6, 12], ['12 a 24', 12, 24], ['mais de 24', 24, Infinity]];
+      const comVida = saiu.filter(r => !isBlank(r.tempo_vida));
+      Dash.bar('c-vida', { labels: buckets.map(b => b[0]), datasets: [{ label: 'Clientes', data: buckets.map(([, a, b]) => comVida.filter(r => r.tempo_vida >= a && r.tempo_vida < b).length), color: Dash.css('--series-4') }],
+        onClick: i => { const [n, a, b] = buckets[i]; abre('Ficaram ' + n, comVida.filter(r => r.tempo_vida >= a && r.tempo_vida < b))(); } });
+      $('#t-saiu').innerHTML = saiu.map((r, i) => `<tr data-s="${i}" tabindex="0"><td>${fmt.date(r.data_saida_prevista)}</td><td>${esc(r.loja)}</td><td>${esc(r.nome_cliente || '—')}</td><td>${esc(r.hub || '—')}</td>
+        <td class="num">${fmt.money(receita(r))}</td><td class="num">${pctTxt(receita(r))}</td><td class="num">${isBlank(r.tempo_vida) ? '—' : fmt.num(r.tempo_vida) + ' meses'}</td></tr>`).join('')
         || '<tr><td colspan="7" class="empty">Nenhum cliente saiu no período.</td></tr>';
+      $$('#t-saiu tr[data-s]').forEach(tr => { const f = () => Dash.cliente(saiu[+tr.dataset.s]); tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
     }
 
     (async () => {
@@ -218,10 +196,15 @@
         [comercial, cs, fin] = await Promise.all([Store.list('comercial'), Store.list('cs'), Store.get('config', 'financeiro').catch(() => null)]);
         if (fin?.faturamentoMensalBase) BASE = Number(fin.faturamentoMensalBase);
       } catch (e) { toast('Erro ao carregar dados: ' + e.message, 'error'); }
-      $$('#filters select').forEach(s => s.addEventListener('change', render));
+      filtrosHTML();
       Dash.onThemeChange(render);
       render();
     })();
+  </script>
+  <script>Dash.atendimento("#atd-cs", "cs");</script>
+  <script>
+  (() => { const abas = [...document.querySelectorAll('.mk-tabs [data-aba]')]; const ir = a => { if (!document.querySelector(`[data-pane="${a}"]`)) a = 'ap'; abas.forEach(b => b.setAttribute('aria-selected', b.dataset.aba === a)); document.querySelectorAll('.mk-pane').forEach(p => p.hidden = p.dataset.pane !== a); history.replaceState(null, '', '#' + a); window.dispatchEvent(new Event('resize')); };
+    abas.forEach(b => b.onclick = () => ir(b.dataset.aba)); ir((location.hash || '#ap').slice(1)); })();
   </script>
 </body>
 </html>

@@ -22,7 +22,7 @@
  */
 function doPost(e) {
   const dados = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-  if (dados.tipo === 'importar_faturamento') return importarFaturamento(dados.codigo);
+  if (dados.tipo === 'importar_faturamento') return importarFaturamento(dados.codigo, dados.retorno);
   const para = (dados.para || [])
     .map(function (x) { return String(x).trim(); })
     .filter(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x); })
@@ -115,6 +115,9 @@ function enviarMilestones(para, dados) {
 
 // ---------- planilha Faturamento Mensal → Gestão Hubs (CS → Faturamento dos clientes) ----------
 const PLANILHA_FATURAMENTO = '1SzVGG4fChAwRmdSl10TBQM2TFNBkY1pqmXGbCB9Rszk';
+// Para onde devolver a planilha. O pedido diz de onde veio (dados.retorno), mas só vale se for um destes endereços:
+// assim ninguém consegue usar este script para mandar a planilha para outro lugar.
+const KAIROS_URL = 'https://kairos.oriondelivery.com.br';          // endereço do Kairos no Railway (troque se usar outro)
 const SUPABASE_URL = 'https://gmkazwyddaptsjapuxri.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_CY6lKEx7BmmMU_oSKvW3Vg_obo09xXM'; // chave pública (a mesma do config.js do site)
 const MESES_FATURAMENTO = 14; // quantos meses (abas) mais recentes enviar
@@ -186,10 +189,11 @@ function lerAbasFaturamento() {
   });
 }
 
-function importarFaturamento(codigo) {
+function importarFaturamento(codigo, retorno) {
   if (!codigo) return ContentService.createTextOutput('sem código');
   const abas = lerAbasFaturamento();
-  const resp = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/rpc/importar_faturamento', {
+  const base = [KAIROS_URL, SUPABASE_URL].indexOf(retorno) >= 0 ? retorno : SUPABASE_URL;
+  const resp = UrlFetchApp.fetch(base + '/rest/v1/rpc/importar_faturamento', {
     method: 'post',
     contentType: 'application/json',
     headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + SUPABASE_CHAVE },

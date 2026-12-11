@@ -46,11 +46,13 @@
     const mes = ativos.filter(a => a.data >= dates.addDays(hoje(), -30));
     const em30 = clientes.filter(c => !saiu(c) && entradaDe(c)).map(c => ({ c, a: anos(entradaDe(c)) }))
       .filter(x => x.a && x.a.prox <= dates.addDays(hoje(), 30)).sort((a, b) => a.a.prox.localeCompare(b.a.prox));
-    Dash.kpis('#k-ms', [
-      { label: 'Para celebrar', value: fmt.num(pendentes.length, 0), cls: pendentes.length ? 'alerta' : '', sub: pendentes.length ? 'conquistas sem celebração registrada' : 'tudo celebrado' },
-      { label: 'Conquistas em 30 dias', value: fmt.num(mes.length, 0), sub: 'atingidas no último mês' },
+    // 08/12: os números levam às listas da própria página ou aos clientes
+    Dash.kpis2('#k-ms', [
+      { label: 'Para celebrar', value: fmt.num(pendentes.length, 0), cls: pendentes.length ? 'alerta' : '', sub: pendentes.length ? 'conquistas sem celebração registrada' : 'tudo celebrado', abre: () => $('#celebrar').scrollIntoView({ behavior: 'smooth', block: 'start' }) },
+      { label: 'Conquistas em 30 dias', value: fmt.num(mes.length, 0), sub: 'atingidas no último mês', abre: () => Dash.lista('Conquistas dos últimos 30 dias', mes, { colunas: [['Conquista', a => esc(a.rotulo)], ['Loja', a => esc(a.loja || '—')], ['Hub', a => esc(a.hub || '—')], ['Data', a => fmt.date(a.data)]] }) },
       { label: 'Aniversários nos próximos 30 dias', value: fmt.num(em30.length, 0),
-        sub: em30.slice(0, 3).map(x => `${esc(x.c.nome_loja || x.c.nome_cliente)} (${fmt.date(x.a.prox).slice(0, 5)})`).join(', ') || 'nenhum' },
+        sub: em30.slice(0, 3).map(x => `${esc(x.c.nome_loja || x.c.nome_cliente)} (${fmt.date(x.a.prox).slice(0, 5)})`).join(', ') || 'nenhum',
+        abre: () => Dash.lista('Aniversários nos próximos 30 dias', em30.map(x => ({ ...x.c, _prox: x.a.prox })), { colunas: [['Loja', c => esc(c.nome_loja || '—')], ['Cliente', c => esc(c.nome_cliente || '—')], ['Hub', c => esc(c.hub || '—')], ['Aniversário', c => fmt.date(c._prox)]] }) },
     ]);
     $('#celebrar').innerHTML = pendentes.length ? pendentes.map(a => `<div class="card ms-item">
         <div class="ms-item-txt"><b>${esc(a.rotulo)}</b>

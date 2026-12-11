@@ -7,26 +7,57 @@
   <title>CS · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <style>.vis-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,60,82,.06);margin-bottom:14px}
+  .vis-tabs button{all:unset;cursor:pointer;padding:7px 18px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-2)}
+  .vis-tabs button[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(11,60,82,.25)}</style>
 </head>
 <body data-page="cs">
   <main class="content">
     <header class="page-head">
-      <div><h1>CS</h1><p>Solicitações de saída, aviso prévio e tempo de vida dos clientes</p></div>
+      <div><h1>Solicitações de saída</h1><p>Aviso prévio e tempo de vida dos clientes. No quadro, arraste o card para mudar a situação da reunião de A.P; clique para abrir.</p></div>
     </header>
-    <div id="crud"></div>
+    <div class="vis-tabs" role="tablist"><button type="button" data-vis="kanban" aria-selected="true">Quadro</button><button type="button" data-vis="lista" aria-selected="false">Lista</button></div>
+    <div id="kb"></div>
+    <div id="crud" hidden></div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
-  <script src="schemas.js?v=202611111700"></script>
-  <script src="crud.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="schemas.js?v=202612090010"></script>
+  <script src="crud.js?v=202612090730"></script>
+  <script src="kanban.js?v=202612082030"></script>
   <script>
     (async () => {
       let comercial = [];
       try { comercial = await Store.list('comercial'); } catch (e) { toast(e.message, 'error'); }
       const byLoja = Object.fromEntries(comercial.map(c => [norm(c.nome_loja), c]));
 
-      CrudPage({
+      // quadro: colunas pela reunião de A.P; quem já saiu fica na última coluna (travada)
+      const hoje = dates.today();
+      const COLS = [
+        { id: 'Pendente', nome: 'Reunião pendente', dica: 'pediu para sair, falta conversar', cor: '#f2a516', vazio: 'Nenhuma reunião pendente' },
+        { id: 'Agendada', nome: 'Reunião agendada', cor: '#22b8d4', vazio: 'Nenhuma agendada' },
+        { id: 'Realizada', nome: 'Reunião realizada', dica: 'em aviso prévio', cor: '#1a9e5c', vazio: 'Nenhuma realizada' },
+        { id: 'Não realizada', nome: 'Reunião não realizada', cor: '#d03b3b', vazio: 'Nenhuma' },
+        { id: 'saiu', nome: 'Já saiu', dica: 'data de saída passou', cor: '#7b8a95', travada: true, limite: 8, vazio: 'Ninguém saiu ainda' },
+      ];
+      const saiu = r => r.data_saida_prevista && r.data_saida_prevista <= hoje;
+      let kb = null;
+      const desenhaKb = rows => {
+        const itens = rows.slice().sort((a, b) => (a.data_saida_prevista || '9999').localeCompare(b.data_saida_prevista || '9999'));
+        const op = { el: '#kb', colunas: COLS, itens, podeMover: Store.podeEditar('cs'),
+          colunaDe: r => saiu(r) ? 'saiu' : (r.reuniao_ap || 'Pendente'),
+          card: r => { const f = r.data_saida_prevista ? dates.diffDays(hoje, r.data_saida_prevista) : null;
+            return `<b>${esc(r.loja)}</b><small>${esc(r.nome_cliente || '')}${r.hub ? ' · ' + esc(r.hub) : ''}</small>
+              <span class="kb-t">${r.data_saida_prevista ? `<span class="${!saiu(r) && f <= 30 ? 'rd' : ''}">${saiu(r) ? 'saiu em ' + fmt.date(r.data_saida_prevista) : 'sai em ' + f + ' dias'}</span>` : '<span class="al">sem data de saída</span>'}${r.mensalidade_fixa ? `<span>${fmt.money(r.mensalidade_fixa)}</span>` : ''}</span>`; },
+          aoAbrir: r => crud.abrir(r.id),
+          aoMover: async (r, col) => { if (!Store.podeEditar('cs')) throw new Error('Seu perfil só consulta esta página.'); r.reuniao_ap = col; await Store.save('cs', r); toast(`${r.loja}: reunião de A.P ${col.toLowerCase()}.`, 'ok'); } };
+        if (kb) kb.atualizar(itens); else kb = Kanban(op);
+      };
+      $$('[data-vis]').forEach(b => b.onclick = () => { $$('[data-vis]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#kb').hidden = b.dataset.vis !== 'kanban'; $('#crud').hidden = b.dataset.vis !== 'lista'; });
+
+      const crud = CrudPage({
+        aoCarregar: desenhaKb,
         el: '#crud', table: 'cs', fields: CS_FIELDS, filterKey: 'hub', sortKey: 'data_saida_prevista',
         suggestions: { loja: comercial.map(c => c.nome_loja).filter(Boolean) },
         // Ao informar a loja, completa os campos vazios com os dados do Comercial

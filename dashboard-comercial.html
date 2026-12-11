@@ -7,48 +7,58 @@
   <title>Dashboard Comercial · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
+  <style>
+    .fv-card{padding:18px 18px 10px}.fv{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}@media(max-width:900px){.fv{grid-template-columns:1fr}}
+    .fv svg{width:100%;height:auto;overflow:visible}.fv .fv-b{cursor:pointer;transition:opacity .15s}.fv .fv-b:hover{opacity:.85}
+    .fv-lado{display:grid;gap:8px}.fv-lado .fv-x{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface-2,#f4f8fa);font-size:12.5px}.fv-lado .fv-x b{font-size:20px;color:var(--brand)}.fv-lado .fv-x:hover{box-shadow:0 0 0 2px var(--accent)}
+    .fv-perda{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--border);cursor:pointer}.fv-perda:hover b{text-decoration:underline}
+    .dn-vazio{display:grid;place-items:center;height:100%;min-height:160px;margin:0}.dn-vazio[hidden]{display:none}
+  </style>
 </head>
 <body data-page="dash-comercial">
-  <main class="content">
+  <main class="content dn">
     <header class="page-head">
-      <div><h1>Dashboard Comercial</h1><p>Indicadores de entrada de clientes</p></div>
+      <div><h1>Dashboard Comercial</h1><p>Entrada de clientes e funil de negociações. Clique em qualquer número, barra ou linha para chegar ao cliente ou ao card do CRM.</p></div>
     </header>
-    <div class="filters" id="filters"></div>
-    <section class="dash-section">
-      <div class="section-head">
-        <span class="badge lime">Vendas</span>
-        <h2>Vendas no período</h2>
+    <div class="dn-filtros" id="filtros"></div>
+    <nav class="mk-tabs" role="tablist" aria-label="Partes do Dashboard Comercial">
+      <button role="tab" data-aba="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>Vendas</button>
+      <button role="tab" data-aba="funil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Funil de vendas</button>
+      <button role="tab" data-aba="base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Base e entrada</button>
+      <button role="tab" data-aba="sdr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Rôni SDR</button>
+      <a class="mk-link" href="crm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Abrir o CRM →</a>
+    </nav>
+    <div class="dn-hero" id="k-vendas"></div>
+    <div class="mk-pane" data-pane="vendas">
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lime">Vendas</span><h2>Vendas no período</h2></div>
+      <div class="dn-kpis" id="k-vendas-mais"></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>Novos clientes por mês</h3><p>Por hub · clique para ver quem entrou</p><div class="chart-box"><canvas id="c-novos"></canvas></div></div>
+        <div class="dn-g"><h3>Mensalidade fixa adicionada por mês</h3><p>Clique para ver os contratos do mês</p><div class="chart-box"><canvas id="c-mrr"></canvas></div></div>
+        <div class="dn-g"><h3>Mensalidade fixa por hub</h3><p>Clique no hub</p><div class="chart-box"><canvas id="c-hub"></canvas></div></div>
+        <div class="dn-g"><h3>Clientes por tipo de contrato</h3><p>Clique no modelo</p><div class="chart-box"><canvas id="c-modelo"></canvas></div></div>
+        <div class="dn-g"><h3>Vendas por vendedor</h3><p>Quem fechou · mensalidade fixa</p><div class="chart-box"><canvas id="c-vend"></canvas></div></div>
+        <div class="dn-g"><h3>Vendas por origem</h3><p>Marketing, prospecção, reaquecimento</p><div class="chart-box"><canvas id="c-origem"></canvas></div></div>
       </div>
-      <div class="kpis main" id="k-vendas"></div>
-      <details class="more">
-        <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
-        <div class="more-body">
-          <div class="kpis" id="k-vendas-mais"></div>
-          <div class="charts">
-            <div class="card"><h3>Novos clientes por mês</h3><div class="chart-box"><canvas id="c-novos"></canvas></div></div>
-            <div class="card"><h3>Mensalidade fixa adicionada por mês</h3><div class="chart-box"><canvas id="c-mrr"></canvas></div></div>
-            <div class="card"><h3>Mensalidade fixa por hub</h3><div class="chart-box"><canvas id="c-hub"></canvas></div></div>
-            <div class="card"><h3>Clientes por modelo</h3><div class="chart-box"><canvas id="c-modelo"></canvas></div></div>
-          </div>
-        </div>
-      </details>
     </section>
 
-    <section class="dash-section" id="sec-crm">
-      <div class="section-head">
-        <span class="badge lime">CRM</span>
-        <h2>Funil de negociações</h2>
-        <span class="muted small">Negociações do CRM no período escolhido</span>
+    </div>
+    <div class="mk-pane" data-pane="funil" hidden>
+    <section class="dn-sec" id="sec-crm">
+      <div class="dn-sec-h"><span class="badge lime">Funil</span><h2>Funil de vendas</h2><span class="muted" id="funil-sub">Negociações criadas no período e até onde chegaram</span></div>
+      <div class="card fv-card"><div id="funil-viz"></div></div>
+      <div class="dn-sec-h" style="margin-top:18px"><span class="badge lime">CRM</span><h2>Negociações</h2><span class="muted">Negociações do CRM no período</span></div>
+      <div class="dn-kpis" id="k-crm"></div>
+      <div class="dn-graficos">
+        <div class="dn-g"><h3>Em aberto por etapa</h3><p>Clique na etapa para ver as negociações</p><div class="chart-box"><canvas id="c-etapas"></canvas></div></div>
+        <div class="dn-g"><h3>Novas negociações por mês e fonte</h3><p>Clique para ver as do mês e fonte</p><div class="chart-box"><canvas id="c-fontes"></canvas></div></div>
+        <div class="dn-g"><h3>Motivos de perda</h3><p>Clique no motivo</p><div class="chart-box"><canvas id="c-perdas"></canvas></div></div>
+        <div class="dn-g"><h3>Tarefas concluídas por tipo</h3><p>Clique para ver as negociações</p><div class="chart-box"><canvas id="c-tarefas"></canvas></div></div>
       </div>
-      <div class="kpis main" id="k-crm"></div>
-      <div class="charts" style="margin-top:16px">
-        <div class="card"><h3>Negociações em aberto por etapa</h3><div class="chart-box"><canvas id="c-etapas"></canvas></div></div>
-        <div class="card"><h3>Novas negociações por mês e fonte</h3><div class="chart-box"><canvas id="c-fontes"></canvas></div></div>
-        <div class="card"><h3>Motivos de perda</h3><div class="chart-box"><canvas id="c-perdas"></canvas></div></div>
-        <div class="card"><h3>Tarefas concluídas por tipo</h3><div class="chart-box"><canvas id="c-tarefas"></canvas></div></div>
-      </div>
-      <div class="card table-card">
-        <div class="card-titulo"><h3>Desempenho por responsável</h3></div>
+      <div class="card table-card dn-tab">
+        <div class="card-titulo" style="padding:14px 16px 0"><h3 style="margin:0">Desempenho por responsável</h3><p class="muted small" style="margin:2px 0 8px">Clique num número para ver as negociações</p></div>
         <div class="table-wrap"><table class="data static"><thead><tr>
           <th>Responsável</th><th class="num">Em aberto</th><th class="num">Novas</th><th class="num">Fechadas</th><th class="num">Perdidas</th>
           <th class="num">Conversão</th><th class="num">Valor fechado</th><th class="num">Tarefas atrasadas</th>
@@ -56,150 +66,221 @@
       </div>
     </section>
 
-    <section class="dash-section">
-      <div class="section-head">
-        <span class="badge lilac">Base</span>
-        <h2>Base de clientes e entrada</h2>
+    </div>
+    <div class="mk-pane" data-pane="base" hidden>
+    <section class="dn-sec">
+      <div class="dn-sec-h"><span class="badge lilac">Base</span><h2>Base de clientes e entrada</h2></div>
+      <div class="dn-kpis" id="k-base"></div>
+      <div class="card table-card dn-tab">
+        <div class="card-titulo" style="padding:14px 16px 8px"><h3 style="margin:0">Fechamentos do período</h3></div>
+        <div class="table-wrap"><table class="data static"><thead><tr>
+          <th>Mês</th><th>Loja</th><th>Cliente</th><th>Hub</th><th>Modelo</th><th>Vendedor</th><th class="num">Mensalidade</th><th>Início previsto</th><th>Início real</th><th>ICP</th>
+        </tr></thead><tbody id="t-fech"></tbody></table></div>
       </div>
-      <div class="kpis main" id="k-base"></div>
-      <details class="more">
-        <summary><span><span class="label-open">Ver detalhes</span><span class="label-close">Ocultar detalhes</span></span></summary>
-        <div class="more-body">
-          <div class="card table-card">
-            <div class="card-titulo"><h3>Fechamentos do período</h3></div>
-            <div class="table-wrap"><table class="data static"><thead><tr>
-              <th>Mês</th><th>Loja</th><th>Cliente</th><th>Hub</th><th>Modelo</th><th class="num">Mensalidade</th><th>Início previsto</th><th>Início real</th><th>ICP</th>
-            </tr></thead><tbody id="t-fech"></tbody></table></div>
-          </div>
-        </div>
-      </details>
     </section>
+    </div>
+    <div class="mk-pane" data-pane="sdr" hidden>
+    <section class="dn-sec" id="sec-atd"><div class="dn-sec-h"><span class="badge lilac">Atendimento</span><h2>Rôni SDR (leads)</h2><span class="muted">Últimos 30 dias. Clique para abrir na Central de atendimento.</span></div><div id="atd-sdr"></div></section>
+    </div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="dash.js?v=202611111700"></script>
+  <script src="dash.js?v=202612092100"></script>
   <script>
-    $('#filters').innerHTML = Dash.filtersHTML();
     let comercial = [], cs = [], crm = [];
     const ETAPAS = ['Sem contato', 'Contato feito', 'Identificação de interesse', 'Reunião inicial', 'Visita', 'Em negociação'];
     const entrouEm = (d, etapa, meses) => (d.historico || []).some(h => h.etapa === etapa && meses.includes(dates.ym(h.em)));
     const hojeISO = () => dates.today();
     const atrasada = t => !t.concluida && t.data && t.data < hojeISO();
-    // top N categorias + "Outros"
     function topN(contagem, n) {
       const e = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
       return e.length > n ? [...e.slice(0, n), ['Outros', e.slice(n).reduce((s, x) => s + x[1], 0)]] : e;
     }
-    function renderCRM(months, hub) {
+    const mesRef = r => r.mes_fechamento || dates.ym(r.data_entrada_real) || dates.ym(r.data_entrada_contrato);
+    const modeloDe = r => String(r.modelo || 'Não informado').trim().toUpperCase();
+    const COLS = [['Mês', r => fmt.month(mesRef(r))], ['Loja', r => esc(r.nome_loja)], ['Cliente', r => esc(r.nome_cliente || '—')], ['Hub', r => esc(r.hub || '—')], ['Vendedor', r => esc(r.fechou || '—')], ['Mensalidade', r => fmt.money(r.mensalidade_fixa), 'num']];
+    const abre = (t, arr, sub) => () => Dash.lista(t, arr.slice().sort((a, b) => (Number(b.mensalidade_fixa) || 0) - (Number(a.mensalidade_fixa) || 0)), { colunas: COLS, subtitulo: sub || `${arr.length} cliente(s) · ${fmt.money(Dash.sum(arr, 'mensalidade_fixa'))}/mês` });
+    const neg = (t, arr) => () => Dash.negocios(t, arr);
+    const mesC = m => fmt.month(m).replace(/\/20(\d\d)$/, '/$1');
+    // gráfico sem dados: mostra um aviso no lugar do gráfico vazio
+    function vazio(id, ok, txt) { const cv = document.getElementById(id); if (!cv) return; const box = cv.parentElement; let p = box.querySelector('.dn-vazio'); if (!p) { p = document.createElement('p'); p.className = 'dn-vazio muted small'; box.appendChild(p); } p.textContent = txt || 'Nada neste filtro e período.'; p.hidden = ok; cv.style.display = ok ? '' : 'none'; }
+    // funil de vendas: negociações criadas no período e a etapa mais avançada a que chegaram
+    const FUNIL = [['Sem contato', 'Leads'], ['Contato feito', 'Contato feito'], ['Identificação de interesse', 'Interesse'], ['Reunião inicial', 'Reunião inicial'], ['Visita', 'Visita'], ['Em negociação', 'Proposta'], ['Negócio fechado', 'Fechado']];
+    const FI = Object.fromEntries(FUNIL.map(([e], i) => [e, i]));
+    const alcance = d => Math.max(0, ...[d.etapa, ...(d.historico || []).map(h => h.etapa)].map(e => FI[e] ?? -1));
+    const diasEntre = (a, b) => a && b ? Math.max(0, Math.round((new Date(b) - new Date(a)) / 864e5)) : null;
+    const quandoChegou = (d, i) => { const h = (d.historico || []).filter(x => (FI[x.etapa] ?? -1) >= i).map(x => x.em).sort()[0]; return h || (alcance(d) >= i && i === 0 ? d.criado_em : null); };
+    const mediana = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : null; };
+    function renderFunil(coorte, per) {
+      const box = $('#funil-viz'); if (!box) return;
+      if (!coorte.length) { box.innerHTML = `<p class="empty">Nenhuma negociação criada em ${esc(per)} com esses filtros. <a href="crm.html">Abrir o CRM</a></p>`; return; }
+      const chegou = FUNIL.map((_, i) => coorte.filter(d => alcance(d) >= i));
+      const perdeu = FUNIL.map((_, i) => coorte.filter(d => d.etapa === 'Perdido' && alcance(d) === i));
+      const top = chegou[0].length, W = 720, H = 56, G = 26, min = 0.36;
+      const larg = n => (min + (1 - min) * (top ? n / top : 0)) * W;
+      const cor = i => `color-mix(in srgb, #1aa6b7 ${100 - i * 9}%, #0b3c52)`;
+      const bands = FUNIL.map(([e, nome], i) => { const n = chegou[i].length, w = larg(n), w2 = i < FUNIL.length - 1 ? larg(chegou[i + 1].length) : w * 0.92, y = i * (H + G), x = (W - w) / 2, x2 = (W - w2) / 2;
+        const conv = i ? (chegou[i - 1].length ? n / chegou[i - 1].length : null) : null, t = mediana(chegou[i].map(d => i ? diasEntre(d.criado_em, quandoChegou(d, i)) : null));
+        return `<g class="fv-b" data-i="${i}" tabindex="0"><path d="M${x},${y} L${x + w},${y} L${x2 + w2},${y + H} L${x2},${y + H} Z" fill="${cor(i)}" ${i === FUNIL.length - 1 ? 'style="fill:#2a9d5c"' : ''}/>
+          <text x="${W / 2}" y="${y + 24}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">${n} · ${esc(nome)}</text>
+          <text x="${W / 2}" y="${y + 42}" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="11.5">${top ? Math.round(n / top * 100) : 0}% dos leads${t != null && i ? ` · ${t} dia${t === 1 ? '' : 's'} desde a criação` : ''}</text></g>
+          ${i ? `<text x="${W - 4}" y="${y - 8}" text-anchor="end" font-size="11.5" fill="var(--text-2)">${conv == null ? '' : '↓ ' + Math.round(conv * 100) + '% da etapa anterior'}</text>` : ''}`; }).join('');
+      const fech = chegou[FUNIL.length - 1], ciclo = mediana(fech.map(d => diasEntre(d.criado_em, quandoChegou(d, FUNIL.length - 1))));
+      const valorF = fech.reduce((a, d) => a + (Number(d.valor_total) || 0), 0), perdidos = coorte.filter(d => d.etapa === 'Perdido'), abertos = coorte.filter(d => d.etapa !== 'Perdido' && d.etapa !== 'Negócio fechado');
+      const gargalo = FUNIL.slice(1, -1).map((_, j) => ({ i: j + 1, c: chegou[j].length ? chegou[j + 1].length / chegou[j].length : 1 })).filter(x => chegou[x.i - 1].length >= 3).sort((a, b) => a.c - b.c)[0];
+      box.innerHTML = `<div class="fv"><svg viewBox="0 -18 ${W} ${FUNIL.length * (H + G)}" role="img" aria-label="Funil de vendas">${bands}</svg>
+        <div class="fv-lado">
+          <button class="fv-x" data-l="fech"><b>${top ? Math.round(fech.length / top * 100) : 0}%</b>Conversão de lead em cliente<span class="muted">${fech.length} de ${top} · ${fmt.money(valorF)}/mês</span></button>
+          <button class="fv-x" data-l="fech"><b>${ciclo == null ? '—' : ciclo + ' dias'}</b>Ciclo de venda (mediana)<span class="muted">da criação ao fechamento</span></button>
+          <button class="fv-x" data-l="ab"><b>${abertos.length}</b>Ainda em aberto<span class="muted">desta safra de leads</span></button>
+          ${gargalo ? `<button class="fv-x" data-g="${gargalo.i}"><b style="color:#b42318">${Math.round(gargalo.c * 100)}%</b>Maior perda: até ${esc(FUNIL[gargalo.i][1].toLowerCase())}<span class="muted">${chegou[gargalo.i - 1].length - chegou[gargalo.i].length} negociações pararam antes</span></button>` : ''}
+          <div class="card" style="padding:10px 12px;box-shadow:none"><b style="font-size:12.5px">Perdidos em cada etapa (${perdidos.length})</b>${FUNIL.map(([, n], i) => perdeu[i].length ? `<div class="fv-perda" data-p="${i}"><span>${esc(n)}</span><b>${perdeu[i].length}</b></div>` : '').join('') || '<p class="muted small" style="margin:4px 0 0">Nenhum.</p>'}</div>
+        </div></div>`;
+      $$('#funil-viz .fv-b').forEach(g => { const f = () => neg(`Chegaram em ${FUNIL[+g.dataset.i][1]} · ${per}`, chegou[+g.dataset.i])(); g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+      $$('#funil-viz [data-l]').forEach(b => b.onclick = () => neg(b.dataset.l === 'ab' ? 'Em aberto desta safra' : 'Fechadas desta safra', b.dataset.l === 'ab' ? abertos : fech)());
+      $$('#funil-viz [data-g]').forEach(b => b.onclick = () => { const i = +b.dataset.g; neg(`Pararam antes de ${FUNIL[i][1].toLowerCase()}`, chegou[i - 1].filter(d => alcance(d) === i - 1))(); });
+      $$('#funil-viz [data-p]').forEach(b => b.onclick = () => neg('Perdidos em ' + FUNIL[+b.dataset.p][1], perdeu[+b.dataset.p])());
+    }
+
+    function filtrosHTML() {
+      const opt = (vals) => [...new Set(vals.filter(Boolean))].sort().map(v => `<option>${esc(v)}</option>`).join('');
+      $('#filtros').innerHTML = `
+        <select class="input" id="f-hub"><option value="">Todos os hubs</option>${HUBS.map(h => `<option>${esc(h)}</option>`).join('')}</select>
+        ${Dash.periodoHTML()}
+        <select class="input" id="f-modelo"><option value="">Todos os tipos de contrato</option>${opt(comercial.map(modeloDe))}</select>
+        <select class="input" id="f-vend"><option value="">Todos os vendedores</option>${opt([...(window.VENDEDORES || []), ...comercial.map(r => r.fechou)])}</select>
+        <select class="input" id="f-origem"><option value="">Todas as origens</option>${opt([...(typeof ORIGENS_VENDA !== 'undefined' ? ORIGENS_VENDA : []), ...comercial.map(r => r.origem_venda)])}</select>
+        <input class="input" type="search" id="f-busca" placeholder="Buscar cliente ou loja">
+        <button class="dn-limpar" id="f-limpar">Limpar filtros</button>
+        <span class="dn-info" id="f-info"></span>`;
+      $$('#filtros select').forEach(s => s.addEventListener('change', render));
+      $('#f-busca').addEventListener('input', render);
+      $('#f-limpar').onclick = () => { $$('#filtros select').forEach(s => { s.selectedIndex = s.id === 'f-periodo' ? 3 : 0; }); $('#f-busca').value = ''; render(); };
+    }
+
+    function renderCRM(months, hub, vend, q, per) {
       if (!$('#sec-crm')) return;
       if (!Store.podeLer('crm')) { $('#sec-crm').remove(); return; }
-      const deals = crm.filter(d => !hub || (d.empresa?.hub || '') === hub);
+      // vendedor do filtro = responsável da negociação (pelo nome ou pelo e-mail)
+      const doVend = d => !vend || norm(String(d.responsavel || '')).includes(norm(vend.split(' ')[0]));
+      const deals = crm.filter(d => (!hub || (d.empresa?.hub || '') === hub) && doVend(d) && (!q || norm((d.titulo || '') + ' ' + (d.empresa?.nome || '')).includes(q)));
       const novas = deals.filter(d => months.includes(dates.ym(d.criado_em)));
+      renderFunil(novas, per);
       const fechadas = deals.filter(d => entrouEm(d, 'Negócio fechado', months));
-      const perdidas = deals.filter(d => entrouEm(d, 'Perdido', months));
+      const perdidas = deals.filter(d => entrouEm(d, 'Perdido', months) || (d.etapa === 'Perdido' && !(d.historico || []).some(h => h.etapa === 'Perdido') && months.includes(dates.ym(d.perdido_em || d.updated_at || d.criado_em))));
       const abertas = deals.filter(d => d.etapa !== 'Perdido' && d.etapa !== 'Negócio fechado');
       const valor = arr => arr.reduce((s, d) => s + (Number(d.valor_total) || 0), 0);
       const conv = (a, b) => b ? fmt.pct(Math.round(a / b * 1000) / 10) : '—';
-      Dash.kpis('#k-crm', [
-        { label: 'Em aberto agora', value: fmt.num(abertas.length, 0), sub: `${fmt.money(valor(abertas))} em negociação` },
-        { label: 'Novas no período', value: fmt.num(novas.length, 0), sub: 'negociações criadas' },
-        { label: 'Fechadas no período', value: fmt.num(fechadas.length, 0), sub: fmt.money(valor(fechadas)) },
-        { label: 'Conversão', value: conv(fechadas.length, novas.length), sub: `fechadas ÷ novas · ${perdidas.length} perdida${perdidas.length === 1 ? '' : 's'} no período` },
+      Dash.kpis2('#k-crm', [
+        { label: 'Em aberto agora', value: fmt.num(abertas.length, 0), alvo: abertas.length, sub: `${fmt.money(valor(abertas))} em negociação`, abre: neg('Negociações em aberto', abertas) },
+        { label: 'Novas no período', value: fmt.num(novas.length, 0), alvo: novas.length, sub: 'negociações criadas', abre: neg('Novas negociações', novas) },
+        { label: 'Fechadas no período', value: fmt.num(fechadas.length, 0), alvo: fechadas.length, sub: fmt.money(valor(fechadas)), abre: neg('Negociações fechadas', fechadas) },
+        { label: 'Conversão', value: conv(fechadas.length, novas.length), sub: `fechadas ÷ novas · ${perdidas.length} perdida${perdidas.length === 1 ? '' : 's'}`, abre: neg('Negociações perdidas no período', perdidas) },
       ]);
-      const labels = months.map(fmt.month);
-      Dash.bar('c-etapas', { labels: ETAPAS, horizontal: true,
-        datasets: [{ label: 'Negociações', data: ETAPAS.map(e => abertas.filter(d => (d.etapa || 'Sem contato') === e).length) }],
-        afterLabel: (v, c) => fmt.money(valor(abertas.filter(d => (d.etapa || 'Sem contato') === ETAPAS[c.dataIndex]))) + ' em negociação' });
+      const labels = months.map(mesC);
+      const naEtapa = e => abertas.filter(d => (d.etapa || 'Sem contato') === e);
+      Dash.bar('c-etapas', { labels: ETAPAS, horizontal: true, datasets: [{ label: 'Negociações', data: ETAPAS.map(e => naEtapa(e).length) }],
+        afterLabel: (v, c) => fmt.money(valor(naEtapa(ETAPAS[c.dataIndex]))) + ' em negociação', onClick: i => neg('Em aberto · ' + ETAPAS[i], naEtapa(ETAPAS[i]))() });
       const fontes = topN(Dash.countBy(novas, d => d.fonte || 'Sem fonte'), 4).map(e => e[0]);
       const cores = ['--series-1', '--series-2', '--series-3', '--series-4'].map(Dash.css).concat(Dash.css('--axis'));
       const fonteDe = d => { const f = d.fonte || 'Sem fonte'; return fontes.includes(f) ? f : 'Outros'; };
-      Dash.bar('c-fontes', { labels, stacked: true,
-        datasets: fontes.map((f, i) => ({ label: f, color: cores[i], data: months.map(m => novas.filter(d => dates.ym(d.criado_em) === m && fonteDe(d) === f).length) })) });
+      Dash.bar('c-fontes', { labels, stacked: true, datasets: fontes.map((f, i) => ({ label: f, color: cores[i], data: months.map(m => novas.filter(d => dates.ym(d.criado_em) === m && fonteDe(d) === f).length) })),
+        onClick: (i, ds) => neg(`Novas em ${labels[i]} · ${fontes[ds]}`, novas.filter(d => dates.ym(d.criado_em) === months[i] && fonteDe(d) === fontes[ds]))() });
       const motivos = topN(Dash.countBy(perdidas, d => d.motivo_perda || 'Não informado'), 6);
-      Dash.bar('c-perdas', { labels: motivos.map(e => e[0]), horizontal: true, datasets: [{ label: 'Negociações perdidas', color: Dash.css('--critical'), data: motivos.map(e => e[1]) }] });
-      const tarefas = deals.flatMap(d => (d.tarefas || []).filter(t => t.concluida && months.includes(dates.ym(t.concluida_em))));
-      const tipos = Object.entries(Dash.countBy(tarefas, t => t.tipo || 'Outro')).sort((a, b) => b[1] - a[1]);
-      Dash.bar('c-tarefas', { labels: tipos.map(e => e[0]), horizontal: true, datasets: [{ label: 'Tarefas concluídas', data: tipos.map(e => e[1]) }] });
-      // tabela por responsável
+      const motivoDe = d => { const m = d.motivo_perda || 'Não informado'; return motivos.some(x => x[0] === m) ? m : 'Outros'; };
+      Dash.bar('c-perdas', { labels: motivos.map(e => e[0]), horizontal: true, datasets: [{ label: 'Negociações perdidas', color: Dash.css('--critical'), data: motivos.map(e => e[1]) }],
+        onClick: i => neg('Perdidas · ' + motivos[i][0], perdidas.filter(d => motivoDe(d) === motivos[i][0]))() });
+      vazio('c-perdas', perdidas.length, 'Nenhuma negociação perdida no período.');
+      const comTarefa = deals.flatMap(d => (d.tarefas || []).filter(t => t.concluida && months.includes(dates.ym(t.concluida_em))).map(t => ({ d, t })));
+      const tipos = Object.entries(Dash.countBy(comTarefa, x => x.t.tipo || 'Outro')).sort((a, b) => b[1] - a[1]);
+      Dash.bar('c-tarefas', { labels: tipos.map(e => e[0]), horizontal: true, datasets: [{ label: 'Tarefas concluídas', data: tipos.map(e => e[1]) }],
+        onClick: i => neg('Tarefas concluídas · ' + tipos[i][0], [...new Set(comTarefa.filter(x => (x.t.tipo || 'Outro') === tipos[i][0]).map(x => x.d))])() });
+      vazio('c-tarefas', comTarefa.length, 'Nenhuma tarefa concluída no período.');
+      vazio('c-etapas', abertas.length, 'Nenhuma negociação em aberto.'); vazio('c-fontes', novas.length, 'Nenhuma negociação nova no período.');
       const pessoas = [...new Set(deals.map(d => d.responsavel || 'Sem responsável'))];
       const de = (arr, p) => arr.filter(d => (d.responsavel || 'Sem responsável') === p);
-      const linhas = pessoas.map(p => ({ p, ab: de(abertas, p).length, nv: de(novas, p).length, fe: de(fechadas, p), pe: de(perdidas, p).length,
+      const linhas = pessoas.map(p => ({ p, ab: de(abertas, p), nv: de(novas, p), fe: de(fechadas, p), pe: de(perdidas, p), at: de(deals, p).filter(d => (d.tarefas || []).some(atrasada)),
         atr: de(deals, p).reduce((s, d) => s + (d.tarefas || []).filter(atrasada).length, 0) }))
-        .filter(l => l.ab || l.nv || l.fe.length || l.pe || l.atr).sort((a, b) => b.fe.length - a.fe.length || b.nv - a.nv);
-      $('#t-resp').innerHTML = linhas.map(l => `<tr><td>${esc(l.p.split('@')[0])}</td><td class="num">${l.ab}</td><td class="num">${l.nv}</td>
-        <td class="num">${l.fe.length}</td><td class="num">${l.pe}</td><td class="num">${conv(l.fe.length, l.nv)}</td>
-        <td class="num">${fmt.money(valor(l.fe))}</td><td class="num ${l.atr ? 'neg' : ''}">${l.atr}</td></tr>`).join('')
-        || '<tr><td colspan="8" class="empty">Nenhuma negociação no período.</td></tr>';
+        .filter(l => l.ab.length || l.nv.length || l.fe.length || l.pe.length || l.atr).sort((a, b) => b.fe.length - a.fe.length || b.nv.length - a.nv.length);
+      const cel = (i, k, n, cls = '') => `<td class="num ${cls}"><a href="#" class="dk-ver" data-l="${i}" data-k="${k}">${n}</a></td>`;
+      $('#t-resp').innerHTML = linhas.map((l, i) => `<tr><td>${esc(l.p.split('@')[0])}</td>${cel(i, 'ab', l.ab.length)}${cel(i, 'nv', l.nv.length)}${cel(i, 'fe', l.fe.length)}${cel(i, 'pe', l.pe.length)}
+        <td class="num">${conv(l.fe.length, l.nv.length)}</td><td class="num">${fmt.money(valor(l.fe))}</td>${cel(i, 'at', l.atr, l.atr ? 'neg' : '')}</tr>`).join('')
+        || '<tr><td colspan="8" class="empty">Nenhuma negociação no período. <a href="crm.html">Abrir o CRM</a></td></tr>';
+      const NOME = { ab: 'em aberto', nv: 'novas', fe: 'fechadas', pe: 'perdidas', at: 'com tarefa atrasada' };
+      $$('#t-resp [data-l]').forEach(a => a.onclick = e => { e.preventDefault(); const l = linhas[+a.dataset.l]; neg(`${l.p.split('@')[0]} · ${NOME[a.dataset.k]}`, l[a.dataset.k])(); });
     }
-    const mesRef = r => r.mes_fechamento || dates.ym(r.data_entrada_real) || dates.ym(r.data_entrada_contrato);
 
     function render() {
-      const hub = $('#f-hub').value;
-      const base = comercial.filter(r => !hub || r.hub === hub);
-      const { from, to } = Dash.periodRange($('#f-periodo').value, comercial.map(mesRef));
+      const hub = $('#f-hub').value, vend = $('#f-vend').value, mod = $('#f-modelo').value, ori = $('#f-origem').value, q = norm($('#f-busca').value);
+      const base = comercial.filter(r => (!hub || r.hub === hub) && (!vend || r.fechou === vend) && (!mod || modeloDe(r) === mod) && (!ori || r.origem_venda === ori) && (!q || norm(r.nome_loja + ' ' + r.nome_cliente).includes(q)));
+      const { from, to } = Dash.range($('#f-periodo').value, comercial.map(mesRef));
       const rows = base.filter(r => { const m = mesRef(r); return m && m >= from && m <= to; });
-      $('#f-info').textContent = `${fmt.month(from)} a ${fmt.month(to)} · ${rows.length} fechamentos`;
-
-      // base ativa: clientes cuja saída prevista (CS) ainda não ocorreu
+      const per = from === to ? fmt.month(from) : `${fmt.month(from)} a ${fmt.month(to)}`;
+      $('#f-info').textContent = `${per} · ${rows.length} fechamentos`;
       const today = dates.today();
       const saiu = new Set(cs.filter(c => c.data_saida_prevista && c.data_saida_prevista <= today).map(c => norm(c.loja)));
       const ativos = base.filter(r => !saiu.has(norm(r.nome_loja)));
-
       const mrr = Dash.sum(rows, 'mensalidade_fixa');
-      const icp = rows.filter(r => r.icp === 'Sim').length;
-      const icpBase = rows.filter(r => r.icp).length;
-      const atrasos = rows.filter(r => r.data_entrada_contrato && r.data_entrada_real)
-        .map(r => ({ d: dates.diffDays(r.data_entrada_contrato, r.data_entrada_real) }));
-      const upsells = rows.filter(r => r.novo_espaco_upsell).length;
-      const semPgto = rows.filter(r => !r.data_primeiro_pagamento).length;
+      const icpRows = rows.filter(r => r.icp === 'Sim'), icpBase = rows.filter(r => r.icp).length;
+      const comAtraso = rows.filter(r => r.data_entrada_contrato && r.data_entrada_real);
+      const atrasos = comAtraso.map(r => ({ d: dates.diffDays(r.data_entrada_contrato, r.data_entrada_real) }));
+      const ups = rows.filter(r => r.novo_espaco_upsell || r.tipo_venda === 'Upsell');
+      const semPgto = rows.filter(r => !r.data_primeiro_pagamento);
 
-      Dash.kpis('#k-vendas', [
-        { label: 'Novos clientes', value: fmt.num(rows.length, 0), sub: 'fechados no período' },
-        { label: 'Mensalidade fixa adicionada', value: fmt.moneyShort(mrr), sub: fmt.money(mrr) + '/mês' },
-        { label: 'Ticket médio (mensalidade)', value: fmt.money(Dash.avg(rows, 'mensalidade_fixa')) },
+      Dash.kpis2('#k-vendas', [
+        { icone: 'pessoas', label: 'Novos clientes', value: fmt.num(rows.length, 0), alvo: rows.length, sub: 'fechados no período', abre: abre('Fechamentos · ' + per, rows) },
+        { icone: 'dinheiro', label: 'Mensalidade fixa adicionada', value: fmt.money(mrr), sub: 'por mês, somando os contratos novos', abre: abre('Mensalidade adicionada · ' + per, rows) },
+        { icone: 'grafico', label: 'Ticket médio (mensalidade)', value: fmt.money(Dash.avg(rows, 'mensalidade_fixa')), sub: `${rows.length} contrato(s)`, abre: abre('Contratos do período', rows) },
       ]);
-      Dash.kpis('#k-vendas-mais', [
-        { label: 'Taxa variável média', value: fmt.pct(Dash.avg(rows.filter(r => !isDK(r.modelo)), 'taxa_variavel_pct')), sub: `sem DK · ${fmt.money(Dash.sum(rows.filter(r => isDK(r.modelo)), 'taxa_variavel_rs'))}/mês em taxa variável DK (R$)` },
-        { label: 'Clientes ICP', value: icpBase ? fmt.pct(icp / icpBase * 100) : '—', sub: `${icp} de ${icpBase} classificados` },
-        { label: 'Upsells', value: fmt.num(upsells, 0), sub: 'com novo espaço registrado' },
+      Dash.kpis2('#k-vendas-mais', [
+        { label: 'Taxa variável média', value: fmt.pct(Dash.avg(rows.filter(r => !isDK(r.modelo)), 'taxa_variavel_pct')), sub: `sem DK · ${fmt.money(Dash.sum(rows.filter(r => isDK(r.modelo)), 'taxa_variavel_rs'))}/mês em taxa DK`, abre: abre('Contratos e taxa variável', rows) },
+        { label: 'Clientes ICP', value: icpBase ? fmt.pct(icpRows.length / icpBase * 100) : '—', sub: `${icpRows.length} de ${icpBase} classificados`, abre: abre('Clientes ICP', icpRows) },
+        { label: 'Upsells', value: fmt.num(ups.length, 0), alvo: ups.length, sub: 'novo espaço ou tipo de venda upsell', abre: abre('Upsells do período', ups) },
       ]);
-      Dash.kpis('#k-base', [
-        { label: 'Base ativa', value: fmt.num(ativos.length, 0), sub: `${fmt.money(Dash.sum(ativos, 'mensalidade_fixa'))}/mês em mensalidades` },
-        { label: 'Atraso médio de entrada', value: atrasos.length ? fmt.num(Dash.avg(atrasos, 'd'), 0) + ' dias' : '—', sub: 'início real − previsto em contrato' },
-        { label: 'Sem 1º pagamento', value: fmt.num(semPgto, 0), sub: 'fechamentos do período sem data do 1º pagamento' },
+      Dash.kpis2('#k-base', [
+        { label: 'Base ativa', value: fmt.num(ativos.length, 0), alvo: ativos.length, sub: `${fmt.money(Dash.sum(ativos, 'mensalidade_fixa'))}/mês em mensalidades`, abre: abre('Base ativa', ativos) },
+        { label: 'Atraso médio de entrada', value: atrasos.length ? fmt.num(Dash.avg(atrasos, 'd'), 0) + ' dias' : '—', sub: 'início real − previsto em contrato', abre: abre('Entradas com início real', comAtraso) },
+        { label: 'Sem 1º pagamento', value: fmt.num(semPgto.length, 0), alvo: semPgto.length, cls: semPgto.length ? 'alerta' : '', sub: 'fechamentos sem data do 1º pagamento', abre: abre('Sem 1º pagamento registrado', semPgto) },
       ]);
 
-      const months = dates.monthRange(from, to);
-      const labels = months.map(fmt.month);
-      const colors = Dash.HUB_COLORS();
-      const hubs = hub ? [hub] : HUBS;
-      Dash.bar('c-novos', {
-        labels, stacked: true,
-        datasets: hubs.map(h => ({ label: h, color: colors[h], data: months.map(m => rows.filter(r => r.hub === h && mesRef(r) === m).length) })),
-      });
+      const months = dates.monthRange(from, to), labels = months.map(mesC), colors = Dash.HUB_COLORS(), hubs = hub ? [hub] : HUBS;
+      Dash.bar('c-novos', { labels, stacked: true, datasets: hubs.map(h => ({ label: h, color: colors[h], data: months.map(m => rows.filter(r => r.hub === h && mesRef(r) === m).length) })),
+        onClick: (i, ds) => abre(`Entraram em ${labels[i]} · ${hubs[ds]}`, rows.filter(r => r.hub === hubs[ds] && mesRef(r) === months[i]))() });
       const mrrMes = Dash.sumBy(rows, mesRef, 'mensalidade_fixa');
-      Dash.bar('c-mrr', { labels, money: true, datasets: [{ label: 'Mensalidade fixa', data: months.map(m => mrrMes[m] || 0) }] });
+      Dash.bar('c-mrr', { labels, money: true, datasets: [{ label: 'Mensalidade fixa', data: months.map(m => mrrMes[m] || 0) }], onClick: i => abre('Contratos de ' + labels[i], rows.filter(r => mesRef(r) === months[i]))() });
       const mrrHub = Dash.sumBy(rows, r => r.hub, 'mensalidade_fixa');
-      Dash.bar('c-hub', { labels: hubs, horizontal: true, money: true, datasets: [{ label: 'Mensalidade fixa', data: hubs.map(h => mrrHub[h] || 0) }] });
-      const porModelo = Object.entries(Dash.countBy(rows, r => r.modelo || 'Não informado')).sort((a, b) => b[1] - a[1]);
-      Dash.bar('c-modelo', { labels: porModelo.map(e => e[0]), horizontal: true, datasets: [{ label: 'Clientes', data: porModelo.map(e => e[1]) }] });
+      Dash.bar('c-hub', { labels: hubs, horizontal: true, money: true, datasets: [{ label: 'Mensalidade fixa', data: hubs.map(h => mrrHub[h] || 0) }], onClick: i => abre('Contratos do ' + hubs[i], rows.filter(r => r.hub === hubs[i]))() });
+      const porModelo = Object.entries(Dash.countBy(rows, modeloDe)).sort((a, b) => b[1] - a[1]);
+      Dash.bar('c-modelo', { labels: porModelo.map(e => e[0]), horizontal: true, datasets: [{ label: 'Clientes', data: porModelo.map(e => e[1]), color: Dash.css('--series-3') }], onClick: i => abre('Contratos · ' + porModelo[i][0], rows.filter(r => modeloDe(r) === porModelo[i][0]))() });
+      const pv = Dash.sumBy(rows, r => r.fechou || 'Sem registro', 'mensalidade_fixa'); const vds = Object.keys(pv).sort((a, b) => pv[b] - pv[a]);
+      Dash.bar('c-vend', { labels: vds, horizontal: true, money: true, datasets: [{ label: 'Mensalidade fixa', data: vds.map(v => pv[v]), color: Dash.css('--series-2') }], onClick: i => abre('Vendas de ' + vds[i], rows.filter(r => (r.fechou || 'Sem registro') === vds[i]))() });
+      const po = Dash.countBy(rows, r => r.origem_venda || 'Não informada'); const ors = Object.keys(po).sort((a, b) => po[b] - po[a]);
+      Dash.bar('c-origem', { labels: ors, horizontal: true, datasets: [{ label: 'Contratos', data: ors.map(o => po[o]), color: Dash.css('--series-4') }], onClick: i => abre('Origem: ' + ors[i], rows.filter(r => (r.origem_venda || 'Não informada') === ors[i]))() });
 
-      renderCRM(months, hub);
-      $('#t-fech').innerHTML = [...rows].sort((a, b) => (mesRef(b) || '').localeCompare(mesRef(a) || '')).map(r => `<tr>
-        <td>${fmt.month(mesRef(r))}</td><td>${esc(r.nome_loja)}</td><td>${esc(r.nome_cliente)}</td><td>${esc(r.hub || '—')}</td>
-        <td>${esc(r.modelo || '—')}</td><td class="num">${fmt.money(r.mensalidade_fixa)}</td><td>${fmt.date(r.data_entrada_contrato)}</td><td>${fmt.date(r.data_entrada_real)}</td><td>${esc(r.icp || '—')}</td>
-      </tr>`).join('') || '<tr><td colspan="9" class="empty">Nenhum fechamento no período.</td></tr>';
+      ['c-novos', 'c-mrr', 'c-hub', 'c-modelo', 'c-vend', 'c-origem'].forEach(id => vazio(id, rows.length, 'Nenhum fechamento no período.'));
+      renderCRM(months, hub, vend, q, per);
+      const ord = [...rows].sort((a, b) => (mesRef(b) || '').localeCompare(mesRef(a) || ''));
+      $('#t-fech').innerHTML = ord.map((r, i) => `<tr data-f="${i}" tabindex="0"><td>${fmt.month(mesRef(r))}</td><td>${esc(r.nome_loja)}</td><td>${esc(r.nome_cliente)}</td><td>${esc(r.hub || '—')}</td>
+        <td>${esc(r.modelo || '—')}</td><td>${esc(r.fechou || '—')}</td><td class="num">${fmt.money(r.mensalidade_fixa)}</td><td>${fmt.date(r.data_entrada_contrato)}</td><td>${fmt.date(r.data_entrada_real)}</td><td>${esc(r.icp || '—')}</td></tr>`).join('')
+        || '<tr><td colspan="10" class="empty">Nenhum fechamento no período. <a href="onboarding.html?vis=lista">Lançar um contrato</a></td></tr>';
+      $$('#t-fech tr[data-f]').forEach(tr => { const f = () => Dash.cliente(ord[+tr.dataset.f]); tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
     }
 
     (async () => {
+      Store.get('config', 'comissao').then(c => { if (c?.vendedores?.length) window.VENDEDORES = c.vendedores; }).catch(() => {});
       try { [comercial, cs, crm] = await Promise.all([Store.list('comercial'), Store.list('cs'), Store.podeLer('crm') ? Store.list('crm') : []]); }
       catch (e) { toast('Erro ao carregar dados: ' + e.message, 'error'); }
-      $$('#filters select').forEach(s => s.addEventListener('change', render));
+      filtrosHTML();
       Dash.onThemeChange(render);
       render();
     })();
+  </script>
+  <script>Dash.atendimento("#atd-sdr", "sdr");</script>
+  <script>
+  (() => { const abas = [...document.querySelectorAll('.mk-tabs [data-aba]')]; const ir = a => { if (!document.querySelector(`[data-pane="${a}"]`)) a = 'vendas'; abas.forEach(b => b.setAttribute('aria-selected', b.dataset.aba === a)); document.querySelectorAll('.mk-pane').forEach(p => p.hidden = p.dataset.pane !== a); history.replaceState(null, '', '#' + a); window.dispatchEvent(new Event('resize')); };
+    abas.forEach(b => b.onclick = () => ir(b.dataset.aba)); ir((location.hash || '#vendas').slice(1)); })();
   </script>
 </body>
 </html>

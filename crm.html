@@ -6,7 +6,16 @@
   <meta name="theme-color" content="#0b3c52">
   <title>CRM · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <style>
+    .deal-cta{display:flex;gap:4px;align-items:center;padding-top:6px;border-top:1px dashed var(--border)}
+    .deal-cta a,.deal-cta button,.deal-cta span{all:unset;box-sizing:border-box;cursor:pointer;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--accent-700);background:var(--accent-50)}
+    .deal-cta svg{width:14px;height:14px}.deal-cta .off{opacity:.35;cursor:not-allowed;background:var(--surface-2);color:var(--muted)}
+    .deal-cta a:hover,.deal-cta button:hover{background:var(--accent);color:#fff}
+    .deal-cta .p{width:auto;margin-left:auto;padding:0 10px;font-size:11px;font-weight:700;background:var(--brand);color:#fff}.deal-cta .p:hover{background:#104b66}
+    .drawer-cta{padding:0 20px}.drawer-cta .dk-cta{margin:6px 0 4px;gap:6px}.drawer-cta .dk-cta-b{padding:5px 10px;font-size:12px}
+  </style>
 </head>
 <body data-page="crm">
   <main class="content crm-page">
@@ -62,9 +71,10 @@
   <div class="drawer-backdrop" id="backdrop"></div>
 
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
-  <script src="crud.js?v=202611111700"></script>
-  <script src="crm.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="crud.js?v=202612090730"></script>
+  <script src="dash.js?v=202612092100"></script>
+  <script src="crm.js?v=202612090730"></script>
 </body>
 </html>

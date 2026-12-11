@@ -1,0 +1,10 @@
+{
+  "name": "kairos",
+  "private": true,
+  "description": "Kairos (Gestão Hubs) e site da Órion no Railway",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node servidor/index.js",
+    "migrar": "node servidor/migrar-do-supabase.js"
+  }
+}

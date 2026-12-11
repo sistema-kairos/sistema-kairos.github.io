@@ -131,8 +131,31 @@
     catch (e) { toast('Erro ao carregar o CRM: ' + e.message, 'error'); deals = []; }
     donoLeads = await Store.get('config', 'crm_leads').catch(() => null);
     mostrarDonoLeads();
+    importarLeadsMeta().catch(() => {});
     fillFilters();
     render();
+  }
+
+  // 08/12/2026: leads dos formulários de anúncio da Meta (Lead Ads) entram sozinhos como negociação em "Sem contato".
+  // O Órion 2027 lê os leads a cada 6 horas; aqui só criamos o que ainda não existe (id meta-<lead>), sem duplicar.
+  async function importarLeadsMeta() {
+    if (!Store.podeEditar('crm')) return;
+    const s = Store.settings(), se = Store.getSession();
+    const r = await fetch(`${s.supabaseUrl}/rest/v1/agentes/metaleads`, { headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${se?.access_token || ''}` } });
+    if (!r.ok) return; const { leads = [] } = await r.json().catch(() => ({}));
+    const tem = new Set(deals.map(d => d.id)), novos = [];
+    const pega = (c, ...ks) => { for (const k of Object.keys(c)) if (ks.some(x => k.toLowerCase().includes(x))) return c[k]; return ''; };
+    for (const l of leads) {
+      const id = 'meta-' + l.id; if (tem.has(id)) continue;
+      const c = l.campos || {}, nome = pega(c, 'full_name', 'nome', 'name'), emp = pega(c, 'company', 'empresa', 'marca', 'restaurante') || nome;
+      const extras = Object.entries(c).filter(([k]) => !/full_name|nome|^name|email|phone|telefone|whats|company|empresa|marca|restaurante/i.test(k)).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join('\n');
+      novos.push({ id, titulo: emp || 'Lead do anúncio', empresa: { nome: emp }, contatos: [{ nome, telefone: pega(c, 'phone', 'telefone', 'whats'), email: pega(c, 'email') }],
+        etapa: ETAPAS[0], fonte: 'Anúncio Meta', campanha: l.campanha || '', anuncio: l.anuncio || '', formulario_meta: l.formulario || '', criado_em: l.criado, responsavel: donoLeads?.responsavel || '',
+        historico: [{ etapa: ETAPAS[0], em: l.criado, por: 'Meta Lead Ads' }], observacoes: extras });
+    }
+    if (!novos.length) return;
+    await Store.saveMany('crm', novos); deals.push(...novos); fillFilters(); render();
+    toast(`${novos.length} ${novos.length === 1 ? 'lead novo do anúncio entrou' : 'leads novos dos anúncios entraram'} no CRM`, 'success');
   }
 
   async function persist(d) {
@@ -153,6 +176,16 @@
     }, 500);
   }
 
+  // 09/12/2026: sem o valor da mensalidade não dá para medir o valor das propostas nem o ticket. Ao mandar proposta, mover para
+  // "Em negociação" ou fechar, o Kairos pede o valor quando a negociação ainda não tem.
+  function pedirValor(d, motivo) {
+    if (Number(d.valor_total) > 0) return Promise.resolve(true);
+    return new Promise(ok => { let feito = false;
+      const dlg = openModal({ title: 'Valor da proposta', body: `<p class="muted small">${esc(motivo)}</p><label class="field"><span>Mensalidade proposta (R$) *</span><input class="input" id="pv-valor" inputmode="decimal" placeholder="Ex.: 1.990,00" autofocus></label>`,
+        actions: [{ label: 'Cancelar', cls: 'ghost' }, { label: 'Salvar valor', cls: 'primary', onClick: async dl => { const v = parse.num($('#pv-valor', dl).value); if (!(v > 0)) { toast('Informe o valor da mensalidade.', 'error'); return false; } d.valor_total = v; await persist(d); feito = true; ok(true); } }] });
+      dlg.addEventListener('close', () => { if (!feito) ok(false); });
+    });
+  }
   async function mover(d, etapa, etapaPerda = null) {
     if (!canEdit) return;
     if (d.etapa === etapa && (etapa !== PERDIDO || (etapaPerda && etapaPerda === d.perdido_etapa))) return;
@@ -165,6 +198,7 @@
     } else if (d.etapa === PERDIDO) {
       d.perdido_etapa = null; d.motivo_perda = null; d.motivo_detalhe = null;
     }
+    if ((etapa === 'Em negociação' || etapa === FECHADO) && d.etapa !== etapa && !(await pedirValor(d, etapa === FECHADO ? 'Informe a mensalidade fechada para o ticket médio e a comissão saírem certos.' : 'Proposta enviada: informe a mensalidade proposta para medir o valor das propostas e o ticket.'))) return;
     const novaVenda = etapa === FECHADO && d.etapa !== FECHADO;
     d.etapa = etapa;
     d.etapa_desde = now();
@@ -403,6 +437,40 @@
 
   function fillFilters() { mostrarFiltrosAtivos(); }
 
+  // ---------- botões de ação (ligar, WhatsApp, e-mail, registrar contato, mandar proposta) ----------
+  const contatoPrincipal = d => contatosDe(d).find(c => c && (c.telefone || c.email)) || contatosDe(d)[0] || {};
+  function infoDe(d) {
+    const ct = contatoPrincipal(d), emp = empresaDe(d);
+    return { loja: d.titulo || emp.nome || '', nome_cliente: ct.nome || '', email: ct.email || '', telefone: ct.telefone || '', hub: emp.hub || '',
+      aoRegistrar: (tipo, nota) => registrarNoCard(d, tipo, nota), proposta: () => mandarProposta(d) };
+  }
+  // o contato vira uma tarefa concluída no card (conta nas Sprints e no histórico); no "Sem contato", oferece avançar
+  async function registrarNoCard(d, tipo, nota) {
+    const t = { id: Store.uid(), tipo: TIPOS_TAREFA.some(x => x.tipo === tipo) ? tipo : 'Outro', titulo: tipo || 'Contato', data: dates.today(), hora: horaAgora(),
+      responsavel: eu, notas: nota || null, concluida: true, concluida_em: now(), concluida_por: eu, criada_em: now(), criada_por: eu };
+    d.tarefas = [...tarefasDe(d), t];
+    await persist(d);
+    if (d.etapa === ETAPAS[0] && confirm('Contato registrado. Mover a negociação para "' + ETAPAS[1] + '"?')) await mover(d, ETAPAS[1]);
+    if (openId === d.id) renderDrawer(); render();
+  }
+  async function mandarProposta(d) {
+    if (!(await pedirValor(d, 'Antes de montar a proposta, informe a mensalidade que vai ser proposta.'))) return;
+    let l = [];
+    try { l = Store.podeLer('propostas') ? (await Store.list('propostas')).filter(x => x.negocio_id === d.id).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')) : []; } catch {}
+    if (l.length) location.href = 'propostas.html?id=' + encodeURIComponent(l[0].id) + '&enviar=1';
+    else if (Store.podeEditar('propostas')) location.href = 'propostas.html?novo=' + encodeURIComponent(d.id);
+    else toast('Seu acesso não inclui criar propostas.', 'error');
+  }
+  function ctaCard(d) {
+    const ct = contatoPrincipal(d), wa = waLink(ct.telefone), dg = digits(ct.telefone);
+    return `<div class="deal-cta">
+      ${wa ? `<a href="${wa}" target="_blank" rel="noopener" data-q="whats" title="WhatsApp" aria-label="WhatsApp">${ICON.wa}</a>` : `<span class="off" title="Sem telefone">${ICON.wa}</span>`}
+      ${dg.length >= 10 ? `<a href="tel:+${dg.length <= 11 ? '55' + dg : dg}" data-q="ligar" title="Ligar" aria-label="Ligar">${ICON.phone}</a>` : `<span class="off" title="Sem telefone">${ICON.phone}</span>`}
+      <button type="button" data-q="email" title="E-mail" aria-label="E-mail">${ICON.mail}</button>
+      <button type="button" data-q="registrar" title="Registrar contato" aria-label="Registrar contato">${ICON.task}</button>
+      ${d.etapa !== PERDIDO ? `<button type="button" data-q="proposta" class="p" title="Mandar proposta">Proposta</button>` : ''}</div>`;
+  }
+
   function cardHTML(d) {
     const emp = empresaDe(d);
     const dias = diasDesde(d.etapa_desde);
@@ -421,6 +489,7 @@
         return `<div class="deal-task ${st}" title="${st === 'atrasada' ? 'Tarefa atrasada' : 'Próxima tarefa'}">${iconeTarefa(t)}
           <span>${esc(tituloTarefa(t))} · ${esc(quandoTexto(t))}</span>${mais > 0 ? `<b>+${mais}</b>` : ''}</div>`;
       })()}
+      ${ctaCard(d)}
       <div class="deal-foot">
         <span class="deal-value">${d.valor_total ? fmt.money(d.valor_total) : ''}</span>
         <span class="muted small" title="Tempo nesta etapa">${dias === null ? '' : dias === 0 ? 'hoje' : `há ${dias} d`}</span>
@@ -476,7 +545,15 @@
 
     if (modo === 'lista') renderLista(lista);
     else $$('.deal', board).forEach(el => {
-      el.addEventListener('click', () => abrir(el.dataset.id));
+      el.addEventListener('click', e => { if (e.target.closest('.deal-cta')) return; abrir(el.dataset.id); });
+      const dq = deals.find(x => x.id === el.dataset.id);
+      $$('[data-q]', el).forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation(); const k = b.dataset.q, info = infoDe(dq);
+        if (k === 'email') Dash.email(info, () => {});
+        else if (k === 'registrar') Dash.registrarContato(info, '', () => {});
+        else if (k === 'proposta') mandarProposta(dq);
+        else setTimeout(() => Dash.registrarContato(info, k === 'ligar' ? 'Ligação' : 'WhatsApp', () => {}, true), 400);
+      }));
       el.addEventListener('keydown', e => { if (e.key === 'Enter') abrir(el.dataset.id); });
       if (!canEdit) return;
       el.addEventListener('dragstart', e => { dragging = true; e.dataTransfer.setData('text/plain', el.dataset.id); e.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); });
@@ -894,6 +971,7 @@
           ${d.etapa === PERDIDO ? `<button class="btn small" id="reabrir">Reabrir em ${esc(d.perdido_etapa || ETAPAS[0])}</button>` : `<button class="btn small danger" id="perder">Marcar como perdido</button>`}
         </div>` : ''}
       </div>
+      <div class="drawer-cta">${Dash.acoesHTML(infoDe(d))}</div>
       <div class="drawer-body">
         ${secao(`Tarefas${pendentes(d).length ? ` <span class="sec-count">${pendentes(d).length}</span>` : ''}`, tarefasHTML(d))}
         ${secao('Negociação', `
@@ -929,15 +1007,73 @@
         ${secao('Responsável', `${kv('Responsável', 'responsavel', d, 'text', { list: 'dl-resp' })}
           <datalist id="dl-resp">${resps.map(r => `<option value="${esc(r)}">`).join('')}</datalist>`)}
         ${secao('Anotações', `<textarea class="v notes" data-path="anotacoes" rows="5" placeholder="Ideia de negócio, próximos passos, combinados…" ${dis}>${esc(d.anotacoes || '')}</textarea>`)}
+        ${secao('Propostas', `<div id="prop-cli" class="muted small">Carregando as propostas…</div>`)}
+        ${secao('Atendimento (Rôni)', `<div id="atd-card" class="small"></div><div id="atd-cli" class="muted small">Carregando as conversas deste cliente…</div>`, false)}
         ${secao('Histórico', `<ol class="hist">${(d.historico || []).slice().reverse().map(h => `
           <li><b>${esc(etapaHist(h))}</b>${h.motivo ? ` · ${esc(h.motivo)}` : ''}<span class="muted small">${esc(fmt.dateTime(h.em))}${h.por ? ' · ' + esc(h.por) : ''}</span></li>`).join('') || '<li class="muted">Sem movimentações</li>'}</ol>`, false)}
         ${canEdit ? '<button class="btn ghost small danger excluir" id="excluir">Excluir negociação</button>' : ''}
       </div>`;
     bindDrawer(d);
+    atendimentoDoCliente(d);
+    atendimentoDoCard(d);
+    propostasDoNegocio(d);
+  }
+
+  // Conversas deste cliente com o Rôni de atendimento. Vêm do Órion 2027 na hora (o Kairos não guarda cópia);
+  // casa pelo nome da negociação, da empresa e da loja no iFood.
+
+  // propostas ligadas a esta negociação (criadas e enviadas pela aba Propostas)
+  async function propostasDoNegocio(d) {
+    const el = document.getElementById('prop-cli'); if (!el) return;
+    const criar = Store.podeEditar('propostas') ? `<a class="btn small" href="propostas.html?novo=${encodeURIComponent(d.id)}">+ Criar proposta</a>` : '';
+    try {
+      if (!Store.podeLer('propostas')) { el.textContent = 'Seu acesso não inclui as propostas.'; return; }
+      const l = (await Store.list('propostas')).filter(x => x.negocio_id === d.id).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+      if (document.getElementById('prop-cli') !== el) return;
+      el.classList.remove('muted');
+      el.innerHTML = (l.length ? l.map(x => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#eee)">
+          <a href="propostas.html?id=${encodeURIComponent(x.id)}"><b>${esc(x.cliente || 'Sem nome')}</b></a>
+          <span class="badge ${x.status === 'Aceita' ? 'ok' : x.status === 'Recusada' ? 'down' : x.status === 'Enviada' ? 'lilac' : 'neutral'}">${esc(x.status || 'Rascunho')}</span>
+          <span class="muted small">${x.envios && x.envios.length ? 'enviada em ' + esc(fmt.date(x.envios[x.envios.length - 1].em)) + ' por ' + esc(x.envios[x.envios.length - 1].como) : 'ainda não enviada'}</span></div>`).join('')
+        : '<p class="muted small" style="margin:0 0 8px">Nenhuma proposta para esta negociação.</p>') + `<div style="margin-top:8px">${criar}</div>`;
+    } catch (e) { el.textContent = 'Não deu para carregar as propostas agora.'; }
+  }
+
+  // conversas (CS ou SDR) que alguém ligou a este card
+  async function atendimentoDoCard(d) {
+    const alvo = document.getElementById('atd-card'); if (!alvo || !Store.isRemote()) return;
+    try {
+      const s = Store.settings(), sess = Store.getSession();
+      const r = await fetch(`${s.supabaseUrl}/rest/v1/atendimento/docard?card=${encodeURIComponent(d.id)}`, { headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${sess?.access_token || ''}` } });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !document.body.contains(alvo)) return;
+      const L = j.conversas || []; if (!L.length && !(j.agenda || []).length) return;
+      alvo.innerHTML = `<p style="margin:0 0 6px"><b>Ligadas a este card</b></p>${L.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--line,#eee)"><a href="${c.frente === 'sdr' ? 'sdr.html' : 'atendimento.html'}"><b>${c.frente === 'sdr' ? 'SDR' : 'CS'}</b></a> · ${esc(c.caminho || 'sem caminho')} · ${c.mensagens} mensagens · ${esc(fmt.date(c.atualizado))}${c.dados && c.dados.qualificado === true ? ' · <span class="badge ok">qualificado</span>' : ''}<div class="muted">${esc(c.primeira || '')}</div></div>`).join('')}${(j.agenda || []).map(a => `<p class="muted" style="margin:4px 0 0">Reunião: ${esc(a.data.split('-').reverse().join('/'))}${a.hora ? ' às ' + esc(a.hora) : ''} · ${esc(a.titulo || '')}</p>`).join('')}<div style="height:10px"></div>`;
+    } catch { /* fica só a busca por nome, abaixo */ }
+  }
+
+  async function atendimentoDoCliente(d) {
+    const alvo = document.getElementById('atd-cli'); if (!alvo) return;
+    const nomes = [d.titulo, empresaDe(d).nome, empresaDe(d).loja_ifood].map(x => String(x || '').trim()).filter(Boolean);
+    if (!nomes.length || !Store.isRemote()) { alvo.textContent = 'Sem nome para procurar.'; return; }
+    try {
+      const s = Store.settings(), sess = Store.getSession();
+      const r = await fetch(`${s.supabaseUrl}/rest/v1/atendimento/docliente?nome=${encodeURIComponent(nomes.join('|'))}`, { headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${sess?.access_token || ''}` } });
+      const j = await r.json().catch(() => ({}));
+      if (!document.body.contains(alvo)) return;
+      if (!r.ok) { alvo.textContent = j.message || 'Atendimento indisponível agora.'; return; }
+      if (!j.achou) { alvo.textContent = 'Nenhuma conversa nem contato autorizado para este cliente no atendimento.'; return; }
+      const R = j.resumo, dia = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      const SIT = { aberta: 'com o Rôni', humano: 'com o time', encerrada: 'encerrada' };
+      alvo.classList.remove('muted');
+      alvo.innerHTML = `<p style="margin:0 0 8px"><b>${R.total}</b> conversa${R.total === 1 ? '' : 's'} · <b>${R.d30}</b> nos últimos 30 dias · ${R.com_time ? `<b>${R.com_time} esperando o time</b>` : 'nenhuma esperando o time'} · ${R.contatos_autorizados} contato${R.contatos_autorizados === 1 ? '' : 's'} autorizado${R.contatos_autorizados === 1 ? '' : 's'}${R.ultimo_humor ? ' · último humor: ' + esc(R.ultimo_humor) : ''}${(R.assuntos || []).length ? '<br>Assuntos: ' + R.assuntos.map(a => esc(a.k) + ' (' + a.n + ')').join(', ') : ''}</p>
+        <ol class="hist">${j.conversas.map(c => `<li><b>${esc(c.primeira || '(sem texto)')}</b><span class="muted small">${dia(c.atualizado)} · ${c.canal === 'ensaio' ? 'ensaio' : 'WhatsApp'} · ${SIT[c.situacao] || esc(c.situacao)}${c.categoria ? ' · ' + esc(c.categoria) : ''}${c.humor ? ' · ' + esc(c.humor) : ''}${c.passou_motivo ? ' · passou: ' + esc(c.passou_motivo) : ''}</span></li>`).join('')}</ol>
+        <a class="sec-link" href="atendimento.html">Abrir o atendimento</a>`;
+    } catch (e) { if (document.body.contains(alvo)) alvo.textContent = 'Atendimento indisponível agora.'; }
   }
 
   function bindDrawer(d) {
     $('#fechar', drawer).addEventListener('click', fechar);
+    const cta = $('.drawer-cta', drawer); if (cta) Dash.ligarAcoes(cta, infoDe(d), () => {});
     $$('[data-nova-tarefa]', drawer).forEach(b => b.addEventListener('click', e => { e.preventDefault(); formTarefa(d, { tipo: b.dataset.novaTarefa || 'Outro' }); }));
     $$('.tarefa', drawer).forEach(li => {
       const t = tarefasDe(d).find(x => x.id === li.dataset.tid);

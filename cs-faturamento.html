@@ -7,13 +7,19 @@
   <title>Faturamento dos clientes · Órion</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/><path d='M12 8 L21 4.5' stroke='%2322b8d4' stroke-width='2.5' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="style.css?v=202611111700">
+  <link rel="stylesheet" href="dash-novo.css?v=202612090330">
 </head>
 <body data-page="cs-faturamento">
   <main class="content et-page">
     <header class="page-head">
-      <div><h1>Faturamento dos clientes</h1><p>Vendas de cada cliente vindas da planilha Faturamento Mensal, comparadas com o mês anterior e com a meta do espaço que ele ocupa.</p></div>
+      <div><h1>Faturamento dos clientes</h1><p>O coração do CS: vendas de cada cliente vindas do ERP financeiro (pedidos da AWFood), com a fila do que fazer hoje, recomendações com efeito conferido, agenda e a ficha de cada cliente. A planilha mensal de faturamento continua na segunda aba.</p></div>
     </header>
 
+    <div class="vis-tabs" role="tablist" style="display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,60,82,.06);margin-bottom:14px">
+      <button type="button" class="btn small" data-vis="vivo" style="border-radius:999px">Performance ao vivo</button>
+      <button type="button" class="btn small ghost" data-vis="planilha" style="border-radius:999px">Faturamento mensal (planilha)</button></div>
+    <div id="perf"></div>
+    <div id="pl" hidden>
     <div class="card et-nav">
       <select class="input" id="mes" aria-label="Mês da cobrança"></select>
       <select class="input" id="hub" aria-label="Hub"><option value="">Todos os hubs</option></select>
@@ -66,13 +72,16 @@
         <div class="card"><ul class="fat-saiu" id="saiu"></ul></div>
       </section>
     </div>
+    </div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="dash.js?v=202611111700"></script>
+  <script src="dash.js?v=202612092100"></script>
   <script src="faturamento.js?v=202611111700"></script>
-  <script src="cs-faturamento.js?v=202611111700"></script>
+  <script src="cs-faturamento.js?v=202612082200"></script>
+  <script src="cs-performance.js?v=202612091900"></script>
+  <script>document.querySelectorAll("[data-vis]").forEach(b => b.onclick = () => { document.querySelectorAll("[data-vis]").forEach(x => x.classList.toggle("ghost", x !== b)); document.getElementById("perf").hidden = b.dataset.vis !== "vivo"; document.getElementById("pl").hidden = b.dataset.vis !== "planilha"; });</script>
 </body>
 </html>

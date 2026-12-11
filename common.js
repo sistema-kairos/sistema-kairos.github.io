@@ -147,20 +147,26 @@ const NAV = [
   { group: null, items: [
     { page: 'inicio', href: 'index.html', label: 'Início' },
     { page: 'sprints', href: 'sprints.html', label: 'Sprints' },
+    { page: 'central', href: 'central.html', label: 'Central de atendimento' },
+    { page: 'agentes', href: 'agentes.html', label: 'Agentes' },
   ] },
   { group: 'Comercial', area: 'Comercial', items: [
     { page: 'dash-comercial', href: 'dashboard-comercial.html', label: 'Dashboard Comercial' },
     { page: 'crm', href: 'crm.html', label: 'CRM' },
-    { page: 'comercial', href: 'comercial.html', label: 'Clientes' },
+    { page: 'sdr', href: 'sdr.html', label: 'SDR (Rôni)' },
+    { page: 'onboarding', href: 'onboarding.html', label: 'Onboarding (CS)' },
     { page: 'propostas', href: 'propostas.html', label: 'Propostas' },
     { page: 'comissao', href: 'comissao.html', label: 'Quanto vou ganhar' },
     { page: 'ind-comercial', href: 'indicadores.html?area=comercial', label: 'Indicadores' },
   ] },
   { group: 'CS', area: 'CS', items: [
     { page: 'dash-cs', href: 'dashboard-cs.html', label: 'Dashboard CS' },
+    { page: 'clientes', href: 'clientes.html', label: 'Clientes' },
+    { page: 'onboarding', href: 'onboarding.html', label: 'Onboarding' },
     { page: 'cs-faturamento', href: 'cs-faturamento.html', label: 'Faturamento dos clientes' },
     { page: 'cs', href: 'cs.html', label: 'Solicitações de saída' },
     { page: 'cs-milestones', href: 'cs-milestones.html', label: 'Milestones' },
+    { page: 'atendimento', href: 'atendimento.html', label: 'Atendimento (Rôni)' },
     { page: 'cs-rotina', href: 'cs-rotina.html', label: 'Rotina do dia' },
     { page: 'cs-semana', href: 'cs-semana.html', label: 'Registro semanal' },
     { page: 'cs-desempenho', href: 'cs-desempenho.html', label: 'Desempenho' },
@@ -168,6 +174,7 @@ const NAV = [
   ] },
   { group: 'MKT', area: 'MKT', items: [
     { page: 'dash-mkt', href: 'dashboard-mkt.html', label: 'Dashboard MKT' },
+    { page: 'producao', href: 'producao.html', label: 'Produção de conteúdo' },
     { page: 'leads', href: 'leads.html', label: 'Leads do formulário' },
     { page: 'blog', href: 'blog.html', label: 'Blog do site' },
     { page: 'ind-mkt', href: 'indicadores.html?area=mkt', label: 'Indicadores' },
@@ -214,7 +221,7 @@ function renderLayout() {
     }).join('')}</nav>
     <div class="side-foot">
       ${Store.isRemote()
-        ? `<div class="muted small">${esc(sess?.email || '')}</div><div class="badge ${p.papel === 'Espectador' ? 'neutral' : 'lilac'}">${esc(perfilTexto(p))}</div><button class="btn ghost small" id="logout">Sair</button>`
+        ? `<div class="muted small">${esc(sess?.email || '')}</div><div class="badge ${p.papel === 'Espectador' ? 'neutral' : 'lilac'}">${esc(perfilTexto(p))}</div><button class="btn ghost small" id="g-con" title="Conecta a sua conta Google: e-mail pelo Kairos, agenda e Drive">Conectar Google</button><button class="btn ghost small" id="logout">Sair</button>`
         : `<div class="badge warn" title="Configure o Supabase em Configurações para compartilhar os dados">Modo local</div>`}
     </div>`;
   document.body.prepend(side);
@@ -233,10 +240,14 @@ function renderLayout() {
   document.body.prepend(top);
   $('#menu-toggle').addEventListener('click', () => document.body.classList.toggle('menu-open'));
   $('#logout')?.addEventListener('click', () => { Store.logout(); location.href = 'login.html'; });
+  botaoGoogle();
 
   // página fora das áreas do usuário: mostra aviso no lugar do conteúdo
   const main = $('main.content');
-  if (main && (semPerfil || !Store.veArea(navArea(page)))) {
+  // 08/12: uma página pode estar em mais de um grupo (Onboarding: CS e Comercial); vale se o usuário vê algum deles
+  const areasDaPagina = NAV.flatMap(g => g.items.filter(i => i.page === page).map(i => i.area || g.area));
+  const vePagina = !areasDaPagina.length || areasDaPagina.some(a => Store.veArea(a));
+  if (main && (semPerfil || !vePagina)) {
     main.innerHTML = `<div class="card no-access"><h2>Sem acesso a esta página</h2><p class="muted">${semPerfil
       ? 'Seu usuário ainda não tem um perfil de acesso. Peça a um administrador para liberar em <b>Sistema → Permissões</b>.'
       : 'Esta área não faz parte do seu perfil de acesso. Se precisar dela, fale com um administrador.'}</p>
@@ -275,3 +286,25 @@ renderLayout();
   conferir();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') conferir(); });
 })();
+
+// 09/12: conectar a conta Google pelo próprio Kairos (e-mail sai da conta da pessoa; agenda e Drive ficam disponíveis para os agentes)
+async function apiGoogle(rota, corpo) { const s = Store.settings(), se = Store.getSession(); const r = await fetch(`${s.supabaseUrl}/rest/v1/agentes/${rota}`, { method: corpo ? 'POST' : 'GET', headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${se?.access_token || ''}`, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || j.erro || ('Erro ' + r.status)); return j; }
+async function conectarGoogle() {
+  try { const r = await apiGoogle('googlelink', { volta: location.origin + location.pathname }); location.href = r.url; }
+  catch (e) { toast(e.message, 'error'); }
+}
+window.conectarGoogle = conectarGoogle;
+async function botaoGoogle() {
+  const b = document.getElementById('g-con'); if (!b || !Store.isRemote()) return;
+  const q = new URLSearchParams(location.search); const g = q.get('google');
+  if (g) { q.delete('google'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => toast(g === 'ok' ? 'Google conectado.' : 'Não deu para conectar o Google: ' + g, g === 'ok' ? 'success' : 'error'), 300); }
+  let st = null; try { st = await apiGoogle('googlestatus'); } catch { b.hidden = true; return; }
+  if (!st.disponivel) { b.hidden = true; return; }
+  b.textContent = st.conectado ? 'Google ✓' : 'Conectar Google';
+  b.onclick = () => {
+    if (!st.conectado) return openModal({ title: 'Conectar a sua conta Google', body: `<p>Você vai entrar com <b>${esc(st.email || '')}</b> no Google e autorizar o Kairos a:</p><ul class="small"><li>mandar e-mails pela sua conta (só envio: ninguém lê a sua caixa);</li><li>ver a sua agenda e marcar reuniões;</li><li>ler arquivos do Drive que você escolher.</li></ul><p class="muted small">Precisa ser a conta Google do mesmo e-mail do Kairos. Dá para desconectar a qualquer momento aqui mesmo.</p>`,
+      actions: [{ label: 'Agora não', cls: 'ghost' }, { label: 'Conectar com o Google', cls: 'primary', onClick: () => { conectarGoogle(); return false; } }] });
+    openModal({ title: 'Conta Google conectada', body: `<p>Conectada: <b>${esc(st.conta || '')}</b>${st.desde ? ` desde ${new Date(st.desde).toLocaleDateString('pt-BR')}` : ''}.</p><p class="muted small">Os e-mails do Kairos saem dessa conta. Desconectar revoga a autorização no Google.</p>`,
+      actions: [{ label: 'Desconectar', cls: 'ghost danger', onClick: async () => { await apiGoogle('googledesconectar', {}); toast('Google desconectado.'); botaoGoogle(); } }, { label: 'Fechar', cls: 'primary' }] });
+  };
+}

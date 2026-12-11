@@ -79,10 +79,14 @@ function CrudPage(opts) {
     $$('tbody tr', root).forEach(tr => tr.addEventListener('click', () => openForm(rows.find(r => r.id === tr.dataset.id))));
   }
 
+  let abriuDoLink = false;
   async function load() {
     try { rows = await Store.list(table); }
     catch (e) { toast('Erro ao carregar dados: ' + e.message, 'error'); rows = []; }
     render();
+    if (opts.aoCarregar) opts.aoCarregar(rows);
+    // 08/12: ?abrir=<id> abre o registro direto (vem do card do cliente nos dashboards)
+    if (!abriuDoLink) { abriuDoLink = true; const id = new URLSearchParams(location.search).get('abrir'); const r = id && rows.find(x => x.id === id); if (r) openForm(r); }
   }
 
   // ---------- formulário ----------
@@ -197,6 +201,7 @@ function CrudPage(opts) {
           await Store.save(table, out);
           toast('Registro salvo', 'ok');
           await load();
+          if (opts.aoSalvar) setTimeout(() => opts.aoSalvar(out, isNew), 300);
         } },
       ],
     });
@@ -334,7 +339,8 @@ function CrudPage(opts) {
   }
 
   load();
-  return { reload: load };
+  // 08/12: o Kanban usa o mesmo formulário e recebe os registros a cada carga
+  return { reload: load, abrir: id => { const r = rows.find(x => x.id === id); if (r) openForm(r); }, registros: () => rows };
 }
 
 function parseDelimited(text, delim) {

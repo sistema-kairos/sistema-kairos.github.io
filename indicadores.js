@@ -43,9 +43,9 @@
       ind('taxa_conversao', 'Taxa de conversão (lead → venda)', 'pct', 'formula', { formula: 'vendas / leads * 100' }),
       ind('receita_vendas', 'Receita das vendas', 'moeda', 'auto', { fonte: 'crm.receita_mkt' }),
       // mídia paga (lançado à mão até a automação com Meta/Google Ads)
-      ind('investimento', 'Investimento em mídia', 'moeda', 'manual', { melhor: '' }),
-      ind('impressoes', 'Impressões', 'numero', 'manual'),
-      ind('cliques', 'Cliques', 'numero', 'manual'),
+      ind('investimento', 'Investimento em mídia', 'moeda', 'auto', { fonte: 'midia.investimento', melhor: '' }),
+      ind('impressoes', 'Impressões', 'numero', 'auto', { fonte: 'meta.impressoes' }),
+      ind('cliques', 'Cliques', 'numero', 'auto', { fonte: 'meta.cliques' }),
       ind('ctr', 'CTR dos anúncios', 'pct', 'formula', { formula: 'cliques / impressoes * 100' }),
       ind('cpl', 'Custo por lead (CPL)', 'moeda', 'formula', { formula: 'investimento / leads', melhor: 'menor' }),
       ind('cpl_maximo', 'CPL máximo', 'moeda', 'auto', { fonte: 'margem.cpl_maximo', melhor: '', agregacao: 'media' }),
@@ -65,8 +65,13 @@
       ind('taxa_abertura', 'Taxa de abertura de e-mail', 'pct', 'formula', { formula: 'emails_abertos / emails_entregues * 100' }),
       ind('taxa_cliques', 'Taxa de cliques do e-mail', 'pct', 'formula', { formula: 'emails_clicados / emails_entregues * 100' }),
       ind('ctor', 'CTOR', 'pct', 'formula', { formula: 'emails_clicados / emails_abertos * 100' }),
+      // conteúdo e Instagram (08/12/2026, automáticos)
+      ind('conteudos_publicados', 'Conteúdos publicados (Produção de conteúdo)', 'numero', 'auto', { fonte: 'conteudo.publicados' }),
+      ind('alcance_instagram', 'Alcance do Instagram (soma dos dias)', 'numero', 'auto', { fonte: 'meta.alcance' }),
+      ind('seguidores_instagram', 'Seguidores do Instagram (fim do mês)', 'numero', 'auto', { fonte: 'meta.seguidores', agregacao: 'ultimo' }),
+      ind('novos_seguidores', 'Novos seguidores no Instagram', 'numero', 'auto', { fonte: 'meta.novos_seguidores' }),
       // qualificação
-      ind('leads_qualificados', 'Leads qualificados (MQL)', 'numero', 'manual'),
+      ind('leads_qualificados', 'Leads qualificados (MQL)', 'numero', 'auto', { fonte: 'crm.qualificados_mkt' }),
       ind('cpl_qualificado', 'CPL qualificado', 'moeda', 'formula', { formula: 'investimento / leads_qualificados', melhor: 'menor' }),
       ind('taxa_qualificacao', 'Taxa de qualificação', 'pct', 'formula', { formula: 'leads_qualificados / leads * 100' }),
     ],
@@ -81,7 +86,16 @@
       ind('espaco_medio', 'Espaço médio fechado', 'm2', 'formula', { formula: 'espaco_fechado / contratos' }),
       ind('conversao', 'Conversão lead → contrato', 'pct', 'formula', { formula: 'contratos / leads_recebidos * 100' }),
       ind('perdidas', 'Negociações perdidas', 'numero', 'auto', { fonte: 'crm.perdidas', melhor: 'menor' }),
-      ind('ciclo_venda', 'Ciclo médio de venda', 'dias', 'manual', { melhor: 'menor' }),
+      // propostas (09/12/2026): proposta enviada = negociação que entrou em "Em negociação"
+      ind('propostas', 'Propostas enviadas', 'numero', 'auto', { fonte: 'crm.propostas' }),
+      ind('conv_reuniao_proposta', 'Reuniões que viraram proposta', 'pct', 'formula', { formula: 'propostas / reunioes * 100' }),
+      ind('propostas_fechadas', 'Propostas que fecharam', 'numero', 'auto', { fonte: 'crm.propostas_fechadas' }),
+      ind('taxa_fechamento', 'Taxa de fechamento das propostas', 'pct', 'formula', { formula: 'propostas_fechadas / propostas * 100' }),
+      ind('propostas_perdidas', 'Propostas perdidas', 'numero', 'auto', { fonte: 'crm.propostas_perdidas', melhor: 'menor' }),
+      ind('propostas_abertas', 'Propostas em aberto (fim do mês)', 'numero', 'auto', { fonte: 'crm.propostas_abertas', agregacao: 'ultimo', melhor: '' }),
+      ind('ticket_novo', 'Ticket médio das vendas novas (sem upsell)', 'moeda', 'auto', { fonte: 'comercial.ticket_novo', agregacao: 'media' }),
+      ind('tempo_proposta', 'Dias da proposta ao fechamento', 'dias', 'auto', { fonte: 'crm.tempo_proposta', melhor: 'menor' }),
+      ind('ciclo_venda', 'Ciclo médio de venda', 'dias', 'auto', { fonte: 'crm.ciclo', melhor: 'menor' }),
     ],
     CS: [
       ind('clientes_ativos', 'Clientes ativos (fim do mês)', 'numero', 'auto', { fonte: 'cs.ativos', agregacao: 'ultimo' }),
@@ -91,9 +105,9 @@
       ind('faturamento_perdido', 'Faturamento perdido', 'moeda', 'auto', { fonte: 'cs.faturamento_perdido', melhor: 'menor' }),
       ind('faturamento_base', 'Faturamento mensal base', 'moeda', 'auto', { fonte: 'config.faturamento_base', melhor: '', agregacao: 'ultimo' }),
       ind('churn_faturamento', 'Churn de faturamento', 'pct', 'formula', { formula: 'faturamento_perdido / faturamento_base * 100', melhor: 'menor' }),
-      ind('reunioes_ap', 'Reuniões de A.P realizadas', 'numero', 'manual'),
+      ind('reunioes_ap', 'Reuniões de A.P realizadas', 'numero', 'auto', { fonte: 'cs.reunioes_ap' }),
       ind('nps', 'NPS', 'numero', 'manual', { agregacao: 'media' }),
-      ind('upsells', 'Upsells', 'numero', 'manual'),
+      ind('upsells', 'Upsells', 'numero', 'auto', { fonte: 'comercial.upsells' }),
     ],
   };
   const agregacaoPadrao = i => i.agregacao || (['pct', 'dias'].includes(i.unidade) ? 'media' : 'soma');
@@ -115,6 +129,9 @@
   const fechouEm = (d, ym) => (d.historico || []).some(h => h.etapa === 'Negócio fechado' && dates.ym(h.em) === ym);
   const desdeCrm = D => primeiro(D.crm.map(d => dates.ym(d.criado_em)));
   const saidasNoMes = (D, ym) => D.cs.filter(r => dates.ym(r.data_saida_prevista) === ym && r.data_saida_prevista <= dates.today());
+  // "12 m²", "12,5m2", "Box 3 (20 m²)" → número; sem número → 0
+  const m2 = t => { const m = String(t || '').replace(/\./g, '').match(/(\d+(?:,\d+)?)\s*m/i) || String(t || '').match(/^\s*(\d+(?:[.,]\d+)?)\s*$/); return m ? Number(m[1].replace(',', '.')) : 0; };
+  const somaMeta = (D, ym, k) => (D.meta || []).filter(d => String(d.dia).slice(0, 7) === ym).reduce((s, d) => s + (Number(d[k]) || 0), 0);
   const FONTES = {
     'leads.recebidos': { nome: 'Respostas do formulário de leads no mês', tabelas: ['leads'], desde: D => primeiro(D.leads.map(l => dates.ym(l.recebido_em))), calc: (D, ym) => D.leads.filter(l => dates.ym(l.recebido_em) === ym).length },
     'visitas.formulario': { nome: 'Visitas ao formulário no mês (cada navegador conta 1 vez por dia)', tabelas: ['visitas'], desde: D => primeiro(D.visitas.map(v => dates.ym(v.dia))), calc: (D, ym) => D.visitas.filter(v => dates.ym(v.dia) === ym).reduce((s, v) => s + (Number(v.n) || 0), 0) },
@@ -156,6 +173,33 @@
         const comercial = valor('cac_comercial', ym) || 0;
         return Math.max(0, cacMax - comercial) * vendas / leads;
       } },
+
+    // 08/12/2026: indicadores que eram lançados à mão e passaram a vir do sistema
+    'comercial.espaco': { desde: D => primeiro(D.comercial.map(mesCliente)), nome: 'Soma do Espaço Ocupado (m²) dos clientes fechados no mês (aba Clientes)', tabelas: ['comercial'], calc: (D, ym) => D.comercial.filter(c => mesCliente(c) === ym).reduce((s, c) => s + m2(c.espaco_ocupado), 0) },
+    'comercial.upsells': { desde: D => primeiro(D.comercial.map(mesCliente)), nome: 'Linhas da aba Clientes marcadas como Upsell, no mês de fechamento', tabelas: ['comercial'], calc: (D, ym) => D.comercial.filter(c => c.tipo_venda === 'Upsell' && mesCliente(c) === ym).length },
+    'crm.ciclo': { desde: desdeCrm, nome: 'Dias médios entre a criação da negociação e a entrada em "Negócio fechado", das fechadas no mês', tabelas: ['crm'], calc: (D, ym) => {
+      const ds = D.crm.map(d => { const h = (d.historico || []).find(x => x.etapa === 'Negócio fechado' && dates.ym(x.em) === ym); return h && d.criado_em ? (new Date(h.em) - new Date(d.criado_em)) / 864e5 : null; }).filter(v => v !== null && v >= 0);
+      return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; } },
+    'crm.qualificados_mkt': { desde: desdeCrm, nome: 'Negociações de marketing (exceto prospecção ativa) que chegaram a "Reunião inicial" no mês', tabelas: ['crm'], calc: (D, ym) => D.crm.filter(d => ehMkt(d) && (d.historico || []).some(h => h.etapa === 'Reunião inicial' && dates.ym(h.em) === ym)).length },
+    'cs.reunioes_ap': { desde: D => primeiro(D.cs.map(r => dates.ym(r.data_solicitacao))), nome: 'Solicitações de saída do mês com Reunião de A.P "Realizada"', tabelas: ['cs'], calc: (D, ym) => D.cs.filter(r => r.reuniao_ap === 'Realizada' && dates.ym(r.data_solicitacao) === ym).length },
+    'meta.impressoes': { nome: 'Impressões dos anúncios da Meta no mês (lidas a cada 6 horas)', tabelas: [], meta: true, calc: (D, ym) => D.meta ? somaMeta(D, ym, 'impressoes') : null },
+    'meta.cliques': { nome: 'Cliques nos anúncios da Meta no mês (lidos a cada 6 horas)', tabelas: [], meta: true, calc: (D, ym) => D.meta ? somaMeta(D, ym, 'cliques') : null },
+    'midia.investimento': { nome: 'Gasto na Meta no mês (automático) + investimento dos outros canais informado na Jornada do lead', tabelas: [], meta: true, calc: (D, ym) => {
+      const outros = (D.inv || []).filter(i => i.mes === ym && !/meta|an[uú]ncio|facebook|instagram/i.test(i.canal || '')).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+      const meta = D.meta ? somaMeta(D, ym, 'gasto') : 0;
+      return D.meta || (D.inv || []).length ? meta + outros : null; } },
+    'comercial.ticket_novo': { desde: D => primeiro(D.comercial.map(mesCliente)), nome: 'Média da mensalidade fixa das vendas novas do mês (aba Clientes, sem upsell)', tabelas: ['comercial'], calc: (D, ym) => { const v = D.comercial.filter(c => mesCliente(c) === ym && c.tipo_venda !== 'Upsell').map(c => Number(c.mensalidade_fixa) || 0).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; } },
+    'crm.propostas': { desde: desdeCrm, nome: 'Negociações que entraram em "Em negociação" (proposta enviada) no mês', tabelas: ['crm'], calc: chegouEm('Em negociação') },
+    'crm.propostas_fechadas': { desde: desdeCrm, nome: 'Negociações que passaram por "Em negociação" e entraram em "Negócio fechado" no mês', tabelas: ['crm'], calc: (D, ym) => D.crm.filter(d => (d.historico || []).some(h => h.etapa === 'Em negociação') && fechouEm(d, ym)).length },
+    'crm.propostas_perdidas': { desde: desdeCrm, nome: 'Negociações perdidas na etapa "Em negociação" no mês', tabelas: ['crm'], calc: (D, ym) => D.crm.filter(d => d.perdido_etapa === 'Em negociação' && (d.historico || []).some(h => h.etapa === 'Perdido' && dates.ym(h.em) === ym)).length },
+    'crm.propostas_abertas': { desde: desdeCrm, nome: 'Negociações em "Em negociação" no último dia do mês', tabelas: ['crm'], calc: (D, ym) => { const fim = fimDoMes(ym) + 'T23:59:59'; return D.crm.filter(d => { const h = (d.historico || []).filter(x => x.em && String(x.em) <= fim).sort((a, b) => String(a.em).localeCompare(String(b.em))).pop(); return h && h.etapa === 'Em negociação'; }).length; } },
+    'crm.tempo_proposta': { desde: desdeCrm, nome: 'Dias médios entre a entrada em "Em negociação" e o "Negócio fechado", das fechadas no mês', tabelas: ['crm'], calc: (D, ym) => {
+      const ds = D.crm.map(d => { const f = (d.historico || []).find(h => h.etapa === 'Negócio fechado' && dates.ym(h.em) === ym), p = (d.historico || []).filter(h => h.etapa === 'Em negociação').map(h => h.em).sort()[0]; return f && p ? (new Date(f.em) - new Date(p)) / 864e5 : null; }).filter(v => v !== null && v >= 0);
+      return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null; } },
+    'conteudo.publicados': { nome: 'Cards da Produção de conteúdo que entraram em "Publicado" no mês', tabelas: ['mkt_conteudo'], calc: (D, ym) => (D.conteudo || []).filter(c => c.etapa === 'Publicado' && String(c.publicado_em || '').slice(0, 7) === ym).length },
+    'meta.alcance': { nome: 'Soma do alcance diário do Instagram no mês (Meta)', tabelas: [], meta: true, calc: (D, ym) => { const d = (D.metaIG || []).filter(x => String(x.dia).slice(0, 7) === ym); return d.length ? d.reduce((s, x) => s + (Number(x.dados.reach) || 0), 0) : null; } },
+    'meta.seguidores': { nome: 'Seguidores do Instagram no último dia lido do mês (Meta)', tabelas: [], meta: true, calc: (D, ym) => { const d = (D.metaIG || []).filter(x => String(x.dia).slice(0, 7) === ym && x.dados.seguidores); return d.length ? Number(d[d.length - 1].dados.seguidores) : null; } },
+    'meta.novos_seguidores': { nome: 'Novos seguidores do Instagram no mês (Meta)', tabelas: [], meta: true, calc: (D, ym) => { const d = (D.metaIG || []).filter(x => String(x.dia).slice(0, 7) === ym); return d.length ? d.reduce((s, x) => s + (Number(x.dados.novos_seguidores) || 0), 0) : null; } },
     'config.faturamento_base': { nome: 'Faturamento mensal base (Configurações → Financeiro)', tabelas: [], calc: D => D.base },
   };
 
@@ -273,6 +317,9 @@
       const rows = await Store.list(tabela);
       const cfg = rows.find(r => r.id === '_config');
       indicadores = cfg?.indicadores?.length ? cfg.indicadores : structuredClone(PADRAO[AREA]);
+      // 08/12/2026: indicadores padrão que eram manuais viram automáticos (o valor lançado à mão continua valendo onde existir)
+      ['conteudos_publicados', 'alcance_instagram', 'seguidores_instagram', 'novos_seguidores', 'propostas', 'conv_reuniao_proposta', 'propostas_fechadas', 'taxa_fechamento', 'propostas_perdidas', 'propostas_abertas', 'tempo_proposta', 'ticket_novo'].forEach(id => { const p = (PADRAO[AREA] || []).find(x => x.id === id); if (p && !indicadores.some(i => i.id === id)) indicadores.push(structuredClone(p)); });
+      indicadores.forEach(i => { const p = (PADRAO[AREA] || []).find(x => x.id === i.id); if (p && p.tipo === 'auto' && i.tipo === 'manual' && !i.manual_fixo) { i.tipo = 'auto'; i.fonte = p.fonte; } });
       inicio = cfg && 'inicio' in cfg ? cfg.inicio : INICIO_PADRAO;
       margemRef = rows.find(r => r.id === '_margem') || null;
       lancados = Object.fromEntries(rows.filter(r => /^\d{4}-\d{2}$/.test(r.id)).map(r => [r.id, r.valores || {}]));
@@ -286,8 +333,17 @@
     if (MODO === 'dashboard') { precisa.add('crm'); precisa.add('form_sessoes'); }   // leads por canal e funil do formulário
     const [leads, crm, comercial, cs, visitas, sessoes, fin] = await Promise.all([ler('leads'), ler('crm'), ler('comercial'), ler('cs'), ler('visitas'), ler('form_sessoes'),
       indicadores.some(i => i.fonte === 'config.faturamento_base') ? Store.get('config', 'financeiro').catch(() => null) : null]);
-    D = { leads, crm, comercial, cs, visitas, sessoes, margemRef, base: Number(fin?.faturamentoMensalBase) || window.APP_CONFIG.faturamentoMensalBase || null };
+    let meta = null, inv = [], metaIG = [];
+    if (indicadores.some(i => i.tipo === 'auto' && FONTES[i.fonte]?.meta)) {
+      try { const s = Store.settings(), se = Store.getSession(); const r = await fetch(`${s.supabaseUrl}/rest/v1/agentes/metaresumo?dias=400`, { headers: { apikey: s.supabaseAnonKey, Authorization: `Bearer ${se?.access_token || ''}` } }); const j = await r.json(); if (r.ok && j.ligado) { meta = j.campanhas_dia || []; metaIG = j.instagram || []; } } catch {}
+      inv = Store.podeLer('mkt_investimento') ? await Store.list('mkt_investimento').catch(() => []) : [];
+    }
+    const conteudo = precisa.has('mkt_conteudo') && Store.podeLer('mkt_conteudo') ? await Store.list('mkt_conteudo').catch(() => []) : [];
+    D = { meta, metaIG, conteudo, inv, leads, crm, comercial, cs, visitas, sessoes, margemRef, base: Number(fin?.faturamentoMensalBase) || window.APP_CONFIG.faturamentoMensalBase || null };
     Object.keys(autoCache).forEach(k => delete autoCache[k]);
+    // 08/12: ?ind=<id> (vindo de um número do dashboard) já abre aquele indicador e o gráfico dele
+    const indUrl = new URLSearchParams(location.search).get('ind');
+    if (indUrl && indicadores.some(i => i.id === indUrl) && !selecionado) { selecionado = indUrl; setTimeout(() => $('#graf-titulo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400); }
     if (!selecionado || !indicadores.some(i => i.id === selecionado)) selecionado = indicadores[0]?.id || null;
     render();
   }
@@ -396,6 +452,8 @@
       labels: meses.map(m => MESES[+m.slice(5) - 1]), money: i.unidade === 'moeda',
       suffix: i.unidade === 'pct' ? '%' : i.unidade === 'm2' ? ' m²' : i.unidade === 'dias' ? ' d' : '',
       datasets: ds,
+      // 08/12: clicar num mês abre o lançamento daquele mês (quem pode editar)
+      onClick: canEdit && MODO !== 'dashboard' ? idx => { const m = meses[idx]; if (mesFuturo(m) || antesDoInicio(m)) return; mesLanc = m; renderLancamento(); renderTabela(); $('#lancamento').scrollIntoView({ behavior: 'smooth', block: 'start' }); } : null,
     });
   }
 
@@ -510,12 +568,55 @@
     if (id === 'cpl_maximo' && v === null) falta = !D.margemRef ? 'Abra a Calculadora de margem para gerar a referência' : 'Sem leads e vendas nos últimos 3 meses para calcular';
     // CPL acima do máximo: cartão em amarelo (o aviso aparece no topo do dashboard)
     const acima = id === 'cpl' && v !== null && cplMaxPeriodo() !== null && v > cplMaxPeriodo();
+    const dl = delta(i, v);
     return {
       label: label || i.nome,
       cls: acima ? 'alerta' : '',
       value: `<span class="${st === 'hit' ? 'good' : st === 'miss' ? 'bad' : ''}">${fmtU(i.unidade, v)}</span>`,
-      sub: acima ? `Acima do máximo de ${fmtU('moeda', cplMaxPeriodo())}` : falta || [sub, !isBlank(i.meta) ? `Meta: ${fmtU(i.unidade, i.meta)}` : ''].filter(Boolean).join(' · '),
+      sub: [dl, acima ? `Acima do máximo de ${fmtU('moeda', cplMaxPeriodo())}` : falta || [sub, !isBlank(i.meta) ? `Meta: ${fmtU(i.unidade, i.meta)}` : ''].filter(Boolean).join(' · ')].filter(Boolean).join('<br>'),
     };
+  }
+  // 09/12: comparação com o mês anterior (verde quando melhora, vermelho quando piora; neutro se o indicador não diz o que é melhor)
+  const mesAnterior = m => { const [y, mm] = m.split('-').map(Number); const d = new Date(y, mm - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const mesCurto = m => fmt.month(m).replace(/\/20(\d\d)$/, '/$1');
+  function delta(i, v) {
+    if (v === null || periodoDash.startsWith('ANO:')) return '';
+    const pm = mesAnterior(periodoDash); if (antesDoInicio(pm)) return '';
+    const vp = valor(i.id, pm); if (vp === null) return '';
+    const pp = i.unidade === 'pct' || i.unidade === 'percentual';
+    const dif = v - vp; if (!dif) return v ? `<span class="dk-d">= ${esc(mesCurto(pm))}</span>` : '';
+    const txt = pp ? fmt.num(Math.abs(dif), 1) + ' p.p.' : vp ? Math.round(Math.abs(dif) / Math.abs(vp) * 100) + '%' : fmtU(i.unidade, Math.abs(dif));
+    const bom = i.melhor ? (i.melhor === 'maior' ? dif > 0 : dif < 0) : null;
+    return `<span class="dk-d ${bom === null ? '' : bom ? 'up' : 'down'}">${dif > 0 ? '▲' : '▼'} ${txt}</span> vs ${esc(mesCurto(pm))}`;
+  }
+  // gráfico sem dados: aviso no lugar dos eixos vazios
+  function vazio(id, ok, txt) { const cv = document.getElementById(id); if (!cv) return; const box = cv.parentElement; let p = box.querySelector('.dn-vazio'); if (!p) { p = document.createElement('p'); p.className = 'dn-vazio muted small'; box.appendChild(p); } p.innerHTML = txt || 'Nada neste período.'; p.hidden = ok; cv.style.display = ok ? '' : 'none'; }
+  // funil desenhado: visitantes → leads → vendas, com conversões e a mídia ao lado
+  function renderFunilMkt(meses) {
+    const box = $('#mk-funil'); if (!box) return;
+    let E = [['visitantes', 'Visitantes no formulário'], ['leads', 'Leads'], ['vendas', 'Vendas']].filter(e => indicadores.some(x => x.id === e[0]));
+    let vals = E.map(e => valor(e[0], periodoDash));
+    /* etapa de cima menor que a de baixo (ex.: visitas ainda não medidas) deixaria o funil de cabeça para baixo: sai do desenho e vira nota */
+    let nota = ''; while (E.length > 2 && (vals[0] || 0) < (vals[1] || 0)) { nota = `${esc(E[0][1])}: ${fmt.num(vals[0] || 0, 0)} (a medição do formulário não pegou todos os leads deste período)`; E = E.slice(1); vals = vals.slice(1); } const per = esc(periodoDash.startsWith('ANO:') ? 'o ano de ' + periodoDash.slice(4) : fmt.month(periodoDash));
+    const lado = [['investimento', 'Investimento'], ['cpl', 'Custo por lead'], ['cpa', 'Custo por venda'], ['taxa_retorno', 'Retorno (ROI)']].map(a => { const k = kpi(a[0], a[1]); return k ? { ...k, id: a[0] } : null; }).filter(Boolean);
+    const ladoHTML = `<div class="fv-lado">${lado.map(k => `<button class="fv-x" data-ind="${esc(k.id)}"><b>${k.value}</b>${esc(k.label)}<span class="muted">${k.sub || ''}</span></button>`).join('')}</div>`;
+    if (!vals.some(v => v)) {
+      const pm = periodoDash.startsWith('ANO:') ? null : mesAnterior(periodoDash); const ant = pm ? E.map(e => [e[1], valor(e[0], pm)]).filter(x => x[1]) : [];
+      box.innerHTML = `<div class="fv"><div class="dn-vazio muted"><div><b style="font-size:16px;color:var(--text)">Ainda sem visitantes, leads ou vendas em ${per}.</b><br>${ant.length ? `Em ${esc(fmt.month(pm))}: ${ant.map(x => `${fmt.num(x[1], 0)} ${esc(x[0].toLowerCase())}`).join(' · ')}. Troque o período para ver.` : 'Confira se o formulário do site e o CRM estão recebendo dados.'}</div></div>${ladoHTML}</div>`;
+    } else {
+      const top = Math.max(...vals.map(v => v || 0)), W = 720, H = 64, G = 30, min = 0.34;
+      const larg = n => (min + (1 - min) * (top ? (n || 0) / top : 0)) * W;
+      const conv = { leads: 'conv_visitante', vendas: 'taxa_conversao' };
+      const bands = E.map(([id, nome], i) => { const n = vals[i] || 0, w = larg(n), w2 = i < E.length - 1 ? larg(vals[i + 1]) : w * 0.9, y = i * (H + G), x = (W - w) / 2, x2 = (W - w2) / 2;
+        const c = conv[id] && indicadores.some(x => x.id === conv[id]) ? valor(conv[id], periodoDash) : null;
+        return `<g class="fv-b" data-e="${id}" tabindex="0"><path d="M${x},${y} L${x + w},${y} L${x2 + w2},${y + H} L${x2},${y + H} Z" fill="${id === 'vendas' ? '#2a9d5c' : `color-mix(in srgb, #1aa6b7 ${100 - i * 25}%, #0b3c52)`}"/>
+          <text x="${W / 2}" y="${y + 29}" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">${fmt.num(n, 0)} · ${esc(nome)}</text>
+          <text x="${W / 2}" y="${y + 48}" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="12">${esc(delta(indicadores.find(x => x.id === id), vals[i]).replace(/<[^>]+>/g, '')) || 'clique para ver'}</text></g>
+          ${i && c !== null ? `<text x="${W - 4}" y="${y - 10}" text-anchor="end" font-size="12" fill="var(--text-2)">↓ ${fmtU('pct', c)} ${id === 'leads' ? 'viraram lead' : 'viraram venda'}</text>` : ''}`; }).join('');
+      box.innerHTML = `<div class="fv"><div><svg viewBox="0 -22 ${W} ${E.length * (H + G)}" role="img" aria-label="Funil do visitante à venda">${bands}</svg>${nota ? `<p class="muted small" style="margin:6px 0 0;text-align:center">${nota}</p>` : ''}</div>${ladoHTML}</div>`;
+    }
+    $$('.fv-b', box).forEach(g => { const f = () => { const e = g.dataset.e; if (NEG_DASH[e]) Dash.negocios(e === 'leads' ? 'Leads do período' : 'Vendas do período', NEG_DASH[e]); else { const sf = $('#sec-form'); if (sf) sf.scrollIntoView({ behavior: 'smooth' }); } }; g.onclick = f; g.onkeydown = ev => { if (ev.key === 'Enter') f(); }; });
+    $$('[data-ind]', box).forEach(b => b.onclick = () => { location.href = `indicadores.html?area=${areaUrl()}&ind=${encodeURIComponent(b.dataset.ind)}`; });
   }
   const cplMaxPeriodo = () => indicadores.some(x => x.id === 'cpl_maximo') ? valor('cpl_maximo', periodoDash) : null;
   function alertaCPL() {
@@ -530,19 +631,20 @@
       revisar ou pausar as campanhas com pior custo por lead, melhorar a conversão do formulário (veja "Onde as pessoas desistem") e acelerar o contato comercial com os leads.</p>
       <small>CPL máximo = (margem de contribuição média de ${fmtU('moeda', Number(ref.mc_media))} × ${fmt.num(Number(ref.meses) || 12, 0)} meses − custo comercial por cliente) × conversão de lead em venda dos últimos 3 meses.</small></div>`;
   }
-  const kpisDe = (el, lista) => Dash.kpis(el, lista.map(a => kpi(...a)).filter(Boolean));
+  // 08/12: todo número do dashboard leva a algum lugar: leads e vendas abrem as negociações; os demais abrem o indicador
+  let NEG_DASH = {};
+  const areaUrl = () => ({ MKT: 'mkt', Comercial: 'comercial', CS: 'cs' })[AREA] || 'mkt';
+  const kpisDe = (el, lista) => Dash.kpis2(el, lista.map(a => { const k = kpi(...a); if (!k) return null; const id = a[0];
+    k.icone = a[3] || ({ investimento: 'dinheiro', cpl: 'alvo', cpl_maximo: 'alvo', cpc: 'clique', cpa: 'dinheiro', cpm: 'olho', taxa_retorno: 'subir', taxa_abertura: 'olho', taxa_cliques: 'clique', ctor: 'raio' })[id];
+    k.abre = NEG_DASH[id] ? () => Dash.negocios(k.label, NEG_DASH[id]) : () => { location.href = `indicadores.html?area=${areaUrl()}&ind=${encodeURIComponent(id)}`; }; return k; }).filter(Boolean));
 
   function renderDashboard() {
     opcoesPeriodo();
     const meses = mesesDoPeriodo(periodoDash);
-    $('#f-info').textContent = meses.length ? `${fmt.month(meses[0])}${meses.length > 1 ? ' a ' + fmt.month(meses[meses.length - 1]) : ''}` : '';
-    kpisDe('#k-funil', [
-      ['visitantes', 'Visitantes', 'no formulário'],
-      ['leads', 'Leads', 'todos os canais, exceto prospecção ativa'],
-      ['conv_visitante', 'Conversão visitante → lead', 'leads do formulário ÷ visitantes'],
-      ['vendas', 'Vendas', 'negócios fechados'],
-      ['taxa_conversao', 'Taxa de conversão', 'vendas ÷ leads'],
-    ]);
+    $('#f-info').textContent = meses.length > 1 ? `${fmt.month(meses[0])} a ${fmt.month(meses[meses.length - 1])}` : '';
+    const noP = d => meses.includes(dates.ym(d.criado_em));
+    NEG_DASH = { leads: D.crm.filter(d => noP(d) && ehMkt(d)), vendas: D.crm.filter(d => meses.some(m => fechouEm(d, m))) };
+    renderFunilMkt(meses);
     alertaCPL();
     kpisDe('#k-midia', [
       ['investimento', 'Investimento'],
@@ -570,13 +672,16 @@
       if (fechouNoPeriodo(d)) { lin.vendas++; lin.receita += Number(d.valor_total) || 0; }
     });
     const linhas = Object.values(canais).filter(l => l.leads || l.vendas).sort((a, b) => b.leads - a.leads || b.vendas - a.vendas);
+    const doCanal = c => D.crm.filter(d => canal(d) === c && (noPeriodo(d) || fechouNoPeriodo(d)));
     Dash.bar('c-canais', { labels: linhas.map(l => l.canal), horizontal: true,
-      datasets: [{ label: 'Leads', data: linhas.map(l => l.leads) }] });
+      datasets: [{ label: 'Leads', data: linhas.map(l => l.leads) }], onClick: i => Dash.negocios('Canal: ' + linhas[i].canal, doCanal(linhas[i].canal)) });
     $('#c-canais').parentElement.style.height = Math.max(220, linhas.length * 34 + 60) + 'px';
+    vazio('c-canais', linhas.length > 0, 'Nenhum lead no período. <a href="crm.html">Abrir o CRM</a>');
     $('#t-canais').innerHTML = linhas.map(l => `<tr><td>${esc(l.canal)}${l.mkt ? '' : ' <span class="tag">não entra nos leads de MKT</span>'}</td>
       <td class="num">${fmt.num(l.leads, 0)}</td><td class="num">${fmt.num(l.vendas, 0)}</td>
       <td class="num">${l.leads ? fmt.pct(Math.round(l.vendas / l.leads * 1000) / 10) : '—'}</td><td class="num">${fmt.money(l.receita)}</td></tr>`).join('')
-      || '<tr><td colspan="5" class="empty">Nenhum lead no período.</td></tr>';
+      || '<tr><td colspan="5" class="empty">Nenhum lead no período. <a href="crm.html">Abrir o CRM</a></td></tr>';
+    $$('#t-canais tr').forEach((tr, i) => { if (!linhas[i]) return; tr.style.cursor = 'pointer'; tr.tabIndex = 0; const f = () => Dash.negocios('Canal: ' + linhas[i].canal, doCanal(linhas[i].canal)); tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
 
     renderFunilFormulario(meses);
 
@@ -589,7 +694,9 @@
     const series = top.map((c, k) => ({ label: c, color: cores[k], data: todos.map(m => D.crm.filter(d => canal(d) === c && dates.ym(d.criado_em) === m).length) }));
     const outros = todos.map(m => D.crm.filter(d => !top.includes(canal(d)) && dates.ym(d.criado_em) === m).length);
     if (outros.some(Boolean)) series.push({ label: 'Outros', color: Dash.css('--muted'), data: outros });
-    Dash.bar('c-evolucao', { labels: todos.map(fmt.month), stacked: true, datasets: series.length ? series : [{ label: 'Leads', data: todos.map(() => 0) }] });
+    Dash.bar('c-evolucao', { labels: todos.map(fmt.month), stacked: true, datasets: series.length ? series : [{ label: 'Leads', data: todos.map(() => 0) }],
+      onClick: (i, ds) => { if (!series.length) return; const c = series[ds] && series[ds].label; const lista = D.crm.filter(d => dates.ym(d.criado_em) === todos[i] && (c === 'Outros' ? !top.includes(canal(d)) : canal(d) === c)); Dash.negocios(`${c || 'Leads'} · ${fmt.month(todos[i])}`, lista); } });
+    vazio('c-evolucao', series.length > 0, 'Ainda não há leads no CRM.');
   }
 
   // ---------- funil do formulário (form_sessoes) ----------
@@ -609,29 +716,38 @@
     const env = ss.filter(s => s.enviado), des = ss.filter(s => !s.enviado);
     const pct = (a, b) => b ? fmt.pct(Math.round(a / b * 1000) / 10) : '—';
     const noContato = des.filter(s => CONTATO.includes(ondeParou(s))).length;
-    Dash.kpis('#k-form', [
-      { label: 'Abriram o formulário', value: fmt.num(ss.length, 0), sub: 'visitas medidas pergunta a pergunta' },
-      { label: 'Enviaram', value: fmt.num(env.length, 0), sub: `${pct(env.length, ss.length)} de conclusão` },
-      { label: 'Desistiram antes do contato', value: fmt.num(des.length - noContato, 0), sub: 'na apresentação, no objetivo ou na qualificação' },
-      { label: 'Desistiram nos dados de contato', value: fmt.num(noContato, 0), sub: 'pararam em nome, telefone ou e-mail' },
+    // 08/12: os números levam à lista de quem desistiu (filtrada) ou aos leads que enviaram
+    const filtra = f => () => { FORM_FILTRO = f; renderTabelaForm(); $('#t-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    Dash.kpis2('#k-form', [
+      { icone: 'olho', label: 'Abriram o formulário', value: fmt.num(ss.length, 0), alvo: ss.length, sub: 'visitas medidas pergunta a pergunta', abre: filtra(null) },
+      { icone: 'check', label: 'Enviaram', value: fmt.num(env.length, 0), alvo: env.length, sub: `${pct(env.length, ss.length)} de conclusão · ver os leads`, abre: () => { location.href = 'leads.html'; } },
+      { label: 'Desistiram antes do contato', value: fmt.num(des.length - noContato, 0), alvo: des.length - noContato, sub: 'na apresentação, no objetivo ou na qualificação', abre: filtra(s => !CONTATO.includes(ondeParou(s))) },
+      { label: 'Desistiram nos dados de contato', value: fmt.num(noContato, 0), alvo: noContato, sub: 'pararam em nome, telefone ou e-mail', abre: filtra(s => CONTATO.includes(ondeParou(s))) },
     ]);
     const chegou = ORDEM.map(k => ss.filter(s => (s.vistas || []).includes(k)).length);
     Dash.bar('c-form-funil', { labels: PERGUNTAS.map(p => p[1]), horizontal: true,
       datasets: [{ label: 'Pessoas', data: chegou }],
-      afterLabel: (v) => ss.length ? `${pct(v, ss.length)} de quem abriu` : '' });
+      afterLabel: (v) => ss.length ? `${pct(v, ss.length)} de quem abriu` : '', onClick: i => filtra(s => ondeParou(s) === ORDEM[i])() });
+    vazio('c-form-funil', ss.length > 0, 'Ninguém abriu o formulário neste período.');
     const ops = ['Já vendo por delivery', 'Parei com o delivery', 'Nunca vendi'];
     const resp = ss.filter(s => s.respostas?.situacao_delivery);
     Dash.bar('c-form-qualif', { labels: ops, horizontal: true, stacked: true, datasets: [
       { label: 'Enviaram', color: Dash.css('--good'), data: ops.map(o => resp.filter(s => s.respostas.situacao_delivery === o && s.enviado).length) },
       { label: 'Desistiram', color: Dash.css('--critical'), data: ops.map(o => resp.filter(s => s.respostas.situacao_delivery === o && !s.enviado).length) },
     ] });
+    vazio('c-form-qualif', resp.length > 0, 'Ainda sem respostas sobre o delivery neste período.');
     const tempo = s => { const seg = Math.max(0, (new Date(s.atualizado) - new Date(s.inicio)) / 1000); return seg < 60 ? `${Math.round(seg)} s` : `${Math.round(seg / 60)} min`; };
     const qualif = s => Object.values(s.respostas || {}).join(' · ') || '—';
-    $('#t-form').innerHTML = [...des].sort((a, b) => String(b.inicio).localeCompare(String(a.inicio))).slice(0, 100).map(s => `<tr>
+    FORM_DES = des; FORM_FILTRO = null; renderTabelaForm = () => {
+    const lista = FORM_FILTRO ? des.filter(FORM_FILTRO) : des;
+    $('#t-form').innerHTML = (FORM_FILTRO ? `<tr><td colspan="6"><a href="#" id="form-todos" class="dk-ver">Filtrado (${lista.length}) · mostrar todos</a></td></tr>` : '') + [...lista].sort((a, b) => String(b.inicio).localeCompare(String(a.inicio))).slice(0, 100).map(s => `<tr>
       <td>${esc(fmt.dateTime(s.inicio))}</td><td>${esc(rotulo(ondeParou(s)))}</td><td>${esc(s.utm_source || 'Sem UTM')}</td>
       <td>${esc(s.dispositivo || '—')}</td><td class="quebra">${esc(qualif(s))}</td><td class="num">${tempo(s)}</td></tr>`).join('')
       || '<tr><td colspan="6" class="empty">Ninguém desistiu no período (ou a medição ainda não tem dados).</td></tr>';
+    const t = $('#form-todos'); if (t) t.onclick = e => { e.preventDefault(); FORM_FILTRO = null; renderTabelaForm(); }; };
+    renderTabelaForm();
   }
+  let FORM_DES = [], FORM_FILTRO = null, renderTabelaForm = () => {};
 
   // ---------- início ----------
   if (MODO === 'dashboard') {

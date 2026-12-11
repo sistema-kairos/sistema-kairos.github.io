@@ -16,8 +16,8 @@
     <section class="home-grid" id="home"></section>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
   <script src="monitor.js?v=202611111700"></script>
   <script>
     (async () => {
@@ -45,13 +45,23 @@
       const res = Store.isAdmin() ? await Promise.all(cfg.servicos.map(s => Monitor.check(s, M[s.id], B[s.id]))) : [];
       const down = cfg.servicos.filter((s, i) => res[i].status === 'down');
 
+      // 08/12: o que pede ação hoje (onboarding parado e conversas esperando o time)
+      const obs = await ler('cs_onboarding').catch(() => []); const obMap = Object.fromEntries(obs.map(o => [o.id, o]));
+      const emOb = ativos.filter(c => { const o = obMap[c.id]; return o ? o.etapa !== 'Operação rodando' : !(c.data_entrada_real && c.data_entrada_real <= today); });
+      const obAndamento = emOb.length, obParado = emOb.filter(c => { const o = obMap[c.id]; const d = (o && o.desde) || c.data_entrada_contrato; return d && d <= dates.addDays(today, -15); }).length;
+      const estado = async fr => { try { const st = Store.settings(), se = Store.getSession(); const r = await fetch(`${st.supabaseUrl}/rest/v1/atendimento/estado?frente=${fr}`, { headers: { apikey: st.supabaseAnonKey, Authorization: `Bearer ${se?.access_token || ''}` } }); return r.ok ? await r.json() : null; } catch { return null; } };
+      const [atd, sdr] = await Promise.all([Store.veArea('CS') ? estado('cs') : null, Store.veArea('Comercial') ? estado('sdr') : null]);
       const abertas = crm.filter(d => d.etapa !== 'Perdido' && d.etapa !== 'Negócio fechado');
       const semContato = crm.filter(d => (d.etapa || 'Sem contato') === 'Sem contato').length;
       const leadsNovos = leads.filter(l => (l.status || 'Novo') === 'Novo').length;
       const cards = [
         { href: 'sprints.html', title: 'Sprints', value: 'Sprint da semana', sub: 'KRs, tarefas, retrospectiva e coleta de dados' },
         { area: 'Comercial', href: 'crm.html', title: 'CRM', value: abertas.length + ' negociações abertas', sub: `${semContato} aguardando primeiro contato` },
-        { area: 'Comercial', href: 'comercial.html', title: 'Comercial', value: fmt.num(ativos.length, 0) + ' clientes ativos', sub: `${novosMes} fechamentos neste mês` },
+        { area: 'Comercial', href: 'onboarding.html?vis=lista', title: 'Clientes', value: fmt.num(ativos.length, 0) + ' clientes ativos', sub: `${novosMes} fechamentos neste mês` },
+        { area: 'CS', href: 'onboarding.html', title: 'Onboarding', value: obAndamento + ' em onboarding', sub: obParado ? `<span class="badge warn">${obParado} parado${obParado > 1 ? 's' : ''} há mais de 15 dias</span>` : 'nenhum parado' },
+        { area: 'CS', href: 'atendimento.html', title: 'Atendimento (Rôni)', value: atd ? atd.humano + ' esperando o time' : 'Abrir', sub: atd ? `${atd.rascunhos} rascunho(s) para aprovar` : 'conversas dos clientes com o Rôni' },
+        { area: 'Comercial', href: 'sdr.html', title: 'SDR (Rôni)', value: sdr ? sdr.humano + ' esperando o time' : 'Abrir', sub: sdr ? `${sdr.rascunhos} rascunho(s) para aprovar` : 'conversas dos leads com o Rôni' },
+        { href: 'agentes.html', title: 'Agentes', value: 'Agentes do Kairos', sub: 'ligue os agentes e veja as pendências' },
         { area: 'CS', href: 'cs.html', title: 'CS', value: prox30 + ' saídas em 30 dias', sub: `${pendAP} reuniões de A.P pendentes` },
         { area: 'Comercial', href: 'dashboard-comercial.html', title: 'Dashboard Comercial', value: fmt.moneyShort(somaMensalidades(ativos)), sub: 'em mensalidades fixas ativas/mês' },
         { area: 'CS', href: 'cs-milestones.html', title: 'Milestones',

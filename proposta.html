@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#000000">
+  <title>Proposta Órion</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b3c52'/><ellipse cx='16' cy='19' rx='8' ry='7' fill='none' stroke='%2322b8d4' stroke-width='3.5' transform='rotate(-25 16 19)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Raleway:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="propostas.css?v=202612081">
+  <style>
+    html, body { margin: 0; background: #1b1b1b; font-family: Poppins, system-ui, sans-serif; color: #fff; }
+    .ap-barra .btn { border: 0; border-radius: 999px; padding: 9px 18px; font: 600 14px Poppins, sans-serif; cursor: pointer; background: #dfff2d; color: #000; }
+    .aviso { max-width: 520px; margin: 18vh auto; padding: 0 24px; text-align: center; line-height: 1.6; }
+    .aviso h1 { font-size: 22px; margin: 0 0 8px; }
+    .aviso p { color: #bbb; margin: 0; }
+    .rodape { text-align: center; color: #888; font-size: 12px; padding: 0 20px 28px; }
+  </style>
+</head>
+<body class="apresentando">
+  <div id="apresentacao"><div class="aviso"><p>Abrindo a sua proposta…</p></div></div>
+  <script>
+    // o mínimo que o desenho dos slides precisa (esta página não carrega o resto do Kairos nem pede login)
+    const MESES_LONGOS = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const Store = { uid: () => Math.random().toString(36).slice(2) };
+  </script>
+  <script src="proposta-slides.js?v=202612081"></script>
+  <script>
+    (async () => {
+      const ap = $('#apresentacao'), q = new URLSearchParams(location.search);
+      const fora = t => { ap.innerHTML = `<div class="aviso"><h1>Proposta indisponível</h1><p>${esc(t)}</p></div>`; };
+      const t = q.get('t') || '';
+      if (!/^[A-Za-z0-9_-]{32,64}$/.test(t)) return fora('Este link não é válido. Peça um novo ao seu contato na Órion.');
+      let d;
+      try {
+        const r = await fetch(`/rest/v1/proposta/ver?t=${encodeURIComponent(t)}${q.get('previa') === '1' ? '&previa=1' : ''}`, { cache: 'no-store' });
+        d = await r.json();
+        if (!r.ok) return fora(d.message || 'Esta proposta não está mais disponível. Fale com o seu contato na Órion.');
+      } catch { return fora('Não foi possível abrir agora. Confira a sua internet e tente de novo.'); }
+      document.title = `Proposta Órion - ${d.cliente || ''}`;
+      const ate = d.validade ? new Date(d.validade).toLocaleDateString('pt-BR') : '';
+      ap.innerHTML = `<div class="ap-barra"><b>${esc(d.cliente || 'Proposta Órion')}</b><span class="spacer"></span>
+          <button class="btn" id="pdf">Baixar em PDF</button></div>
+        <div class="ap-slides">${d.slides.map(s => PropSlides.moldura(s)).join('')}</div>
+        <div class="rodape">Proposta pessoal e intransferível${ate ? ` · disponível até ${esc(ate)}` : ''} · Órion Cloud Kitchens</div>`;
+      PropSlides.ajustar(ap);
+      $('#pdf').addEventListener('click', async () => {
+        await Promise.all($$('#apresentacao img').map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>

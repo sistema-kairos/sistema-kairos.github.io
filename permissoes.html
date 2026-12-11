@@ -31,8 +31,9 @@
         <div class="more-body">
           <div class="card">
             <ol class="passos">
-              <li>Crie o login da pessoa no Supabase: <a id="link-users" target="_blank" rel="noopener">Authentication → Users → Add user</a>
+              <li class="so-supabase">Crie o login da pessoa no Supabase: <a id="link-users" target="_blank" rel="noopener">Authentication → Users → Add user</a>
                 (e-mail + senha, com <b>Auto Confirm User</b> marcado).</li>
+              <li class="so-railway" hidden>Crie o login da pessoa em <b>Logins</b>, logo abaixo (e-mail + senha de pelo menos 8 caracteres).</li>
               <li>Aqui, clique em <b>+ Novo registro</b>, informe o mesmo e-mail e escolha o perfil e a área.</li>
               <li>Na próxima vez que a pessoa abrir o sistema, o menu já aparece de acordo com o perfil.</li>
             </ol>
@@ -41,18 +42,78 @@
       </details>
     </section>
 
+    <section class="dash-section" id="sec-logins" hidden>
+      <div class="section-head"><span class="badge lime">Logins</span><h2>Quem pode entrar no sistema</h2>
+        <span class="muted small">depois de criar o login, cadastre o perfil da pessoa na tabela abaixo</span></div>
+      <div class="card">
+        <form class="form-grid" id="login-form" autocomplete="off">
+          <label class="field"><span>E-mail</span><input class="input" type="email" id="lg-email" required autocomplete="off"></label>
+          <label class="field"><span>Senha (mínimo 8 caracteres)</span><input class="input" type="text" id="lg-senha" minlength="8" required autocomplete="new-password"></label>
+          <div class="field" style="align-self:end"><button class="btn primary" type="submit">Criar login ou trocar senha</button></div>
+        </form>
+        <p class="muted small">Se o e-mail já tem login, a senha é trocada e a pessoa precisa entrar de novo em todos os aparelhos. Passe a senha para a pessoa por um canal seguro.</p>
+      </div>
+      <div class="card table-card"><div class="table-wrap"><table class="data static">
+        <thead><tr><th>E-mail</th><th>Perfil</th><th>Último acesso</th><th>Criado em</th><th></th></tr></thead>
+        <tbody id="t-logins"></tbody>
+      </table></div></div>
+    </section>
+
     <div id="crud"></div>
   </main>
   <script src="config.js?v=202611111700"></script>
-  <script src="store.js?v=202611111700"></script>
-  <script src="common.js?v=202611111700"></script>
-  <script src="schemas.js?v=202611111700"></script>
-  <script src="crud.js?v=202611111700"></script>
+  <script src="store.js?v=202612090600"></script>
+  <script src="common.js?v=202612092100"></script>
+  <script src="schemas.js?v=202612090010"></script>
+  <script src="crud.js?v=202612090730"></script>
   <script>
     if (!window.SEM_ACESSO) {
       const meuEmail = (Store.getSession()?.email || '').toLowerCase();
       const ref = (Store.settings().supabaseUrl.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/i) || [])[1];
       $('#link-users').href = ref ? `https://supabase.com/dashboard/project/${ref}/auth/users` : 'https://supabase.com/dashboard';
+
+      // Railway: os logins são criados aqui mesmo (no Supabase eram criados no painel do Supabase)
+      if (window.APP_CONFIG.railway) {
+        $$('.so-supabase').forEach(e => e.hidden = true);
+        $$('.so-railway').forEach(e => e.hidden = false);
+        const api = async (metodo, caminho, corpo) => {
+          await Store.rpc('meu_perfil').catch(() => {});   // renova a sessão se estiver para vencer
+          const r = await fetch(caminho, { method: metodo, headers: { Authorization: `Bearer ${Store.getSession()?.access_token}`, 'Content-Type': 'application/json' },
+            body: corpo ? JSON.stringify(corpo) : undefined });
+          const t = await r.text(), j = t ? JSON.parse(t) : null;
+          if (!r.ok) throw new Error(j?.message || `Erro ${r.status}`);
+          return j;
+        };
+        async function carregarLogins() {
+          let lista = [], perfis = [];
+          try { [lista, perfis] = await Promise.all([api('GET', '/auth/v1/usuarios'), Store.list('perfis').catch(() => [])]); }
+          catch (e) { if (/administradores/.test(e.message)) return; toast(e.message, 'error'); return; }
+          $('#sec-logins').hidden = false;
+          const perfilDe = email => perfis.find(p => p.id === email);
+          $('#t-logins').innerHTML = lista.map(u => {
+            const p = perfilDe(u.email);
+            return `<tr><td>${esc(u.email)}</td><td>${p ? esc(perfilTexto(p)) : '<span class="badge warn">Sem perfil</span>'}</td>
+              <td>${u.ultimo_acesso ? fmt.dateTime(u.ultimo_acesso) : '—'}</td><td>${fmt.dateTime(u.criado_em)}</td>
+              <td>${u.email === meuEmail ? '' : `<button class="btn small ghost danger" data-apagar="${esc(u.email)}">Apagar login</button>`}</td></tr>`;
+          }).join('') || '<tr><td colspan="5" class="muted">Nenhum login.</td></tr>';
+          $$('[data-apagar]').forEach(b => b.addEventListener('click', async () => {
+            if (!confirm(`Apagar o login de ${b.dataset.apagar}? A pessoa não vai mais conseguir entrar. (O perfil na tabela abaixo continua; apague lá também se quiser.)`)) return;
+            try { await api('DELETE', '/auth/v1/usuarios?email=' + encodeURIComponent(b.dataset.apagar)); toast('Login apagado', 'ok'); carregarLogins(); }
+            catch (e) { toast(e.message, 'error'); }
+          }));
+        }
+        $('#login-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = $('#lg-email').value.trim().toLowerCase(), senha = $('#lg-senha').value;
+          try {
+            const r = await api('POST', '/auth/v1/usuarios', { email, senha });
+            toast(r.novo ? `Login criado para ${email}` : `Senha de ${email} trocada`, 'ok');
+            $('#lg-senha').value = '';
+            carregarLogins();
+          } catch (e) { toast(e.message, 'error'); }
+        });
+        carregarLogins();
+      }
 
       const admins = rows => rows.filter(r => r.papel === 'Administrador');
       const page = CrudPage({

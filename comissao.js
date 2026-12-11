@@ -194,12 +194,14 @@
     const prox = ord.find(x => x.a_partir > total && x.a_partir > nivel.a_partir);
     const noMes = fechados().filter(d => fechadorDe(d) === pessoa && dates.ym(fechadoEm(d)) === mes).length;
 
-    Dash.kpis('#k-cm', [
-      { label: `A receber em ${fmt.month(mes)}`, value: brl(aReceber), sub: `${receber.length} parcela${receber.length === 1 ? '' : 's'} com pagamento previsto no mês` },
-      { label: `Gerado em ${fmt.month(mes)}`, value: brl(gerado), sub: `${doMes.length} participaç${doMes.length === 1 ? 'ão' : 'ões'} em contratos e upsells fechados no mês` },
-      { label: 'Aguardando pagamento do cliente', value: brl(aguardando), sub: 'taxa de implementação ou 1º pagamento da nova mensalidade (upsell)' },
+    // 08/12: os números levam à tabela de participações do mês
+    const aTabela = () => $('#t-cm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    Dash.kpis2('#k-cm', [
+      { label: `A receber em ${fmt.month(mes)}`, value: brl(aReceber), sub: `${receber.length} parcela${receber.length === 1 ? '' : 's'} com pagamento previsto no mês`, abre: aTabela },
+      { label: `Gerado em ${fmt.month(mes)}`, value: brl(gerado), sub: `${doMes.length} participaç${doMes.length === 1 ? 'ão' : 'ões'} em contratos e upsells fechados no mês`, abre: aTabela },
+      { label: 'Aguardando pagamento do cliente', value: brl(aguardando), sub: 'taxa de implementação ou 1º pagamento da nova mensalidade (upsell)', abre: () => { location.href = 'onboarding.html?vis=lista'; } },
     ]);
-    $('#nivel').innerHTML = !vendedor ? `<p class="muted">${esc(pessoa)} não tem contratos novos na aba Clientes. As participações abaixo são de upsell, originação, liderança ou direção.</p>` : `
+    $('#nivel').innerHTML = !vendedor ? `<p class="muted">${esc(pessoa)} não tem contratos novos no Onboarding. As participações abaixo são de upsell, originação, liderança ou direção.</p>` : `
       <div class="cm-nivel">
         <div><span class="cm-rot">Nível</span><b>${esc(nivel.nome)}</b><small>${nivel.definido ? 'definido pela gestão' : `pela contagem de contratos`} · participação de ${pctTxt(nivel.pct)}</small></div>
         <div><span class="cm-rot">Contratos fechados</span><b>${total}</b><small>${prox ? `faltam ${prox.a_partir - total} para ${esc(prox.nome)}` : 'nível máximo'}</small></div>
